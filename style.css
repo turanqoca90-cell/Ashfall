@@ -82,7 +82,7 @@ input[type=range]{display:block;width:100%;height:28px;padding:0;margin:0;backgr
 /* shop menu: wooden shop */
 #shop{position:fixed;inset:0;display:none;align-items:center;justify-content:center;z-index:6;color:#f6e7c8;
  padding:calc(env(safe-area-inset-top,0px) + 8px) calc(env(safe-area-inset-right,0px) + 10px) calc(env(safe-area-inset-bottom,0px) + 8px) calc(env(safe-area-inset-left,0px) + 10px);
- background:radial-gradient(ellipse at 50% 35%,rgba(255,176,70,.28),transparent 65%),repeating-linear-gradient(90deg,#5a3a1d 0 70px,#3d2511 70px 73px,#64421f 73px 143px,#3d2511 143px 146px);box-shadow:inset 0 0 140px rgba(0,0,0,.7)}
+ background:radial-gradient(ellipse at 50% 35%,rgba(255,176,70,.28),transparent 65%),repeating-linear-gradient(180deg,#2e1c0d 0,#6d4524 9px,#7d5029 22px,#4a2c15 40px,#1c1108 44px);box-shadow:inset 0 0 140px rgba(0,0,0,.7)}
 #shop.open{display:flex}
 .shw{display:flex;flex-direction:column;gap:8px;width:100%;height:100%}
 .shh{display:flex;align-items:center;gap:12px;font-size:20px;padding:4px 10px;background:linear-gradient(#80582f,#6a4623);border:3px solid #2e1c0d;border-radius:8px;box-shadow:inset 0 0 0 2px #9a6e3d,0 3px 0 #1e1209}
@@ -95,10 +95,10 @@ input[type=range]{display:block;width:100%;height:28px;padding:0;margin:0;backgr
 .shg{flex:1;min-height:0;display:grid;grid-template-columns:3fr 2fr;grid-template-rows:2fr 1fr;gap:8px}
 .shb{background:repeating-linear-gradient(180deg,#6d4725 0 34px,#3d2511 34px 36px);border:4px solid #2e1c0d;border-radius:8px;box-shadow:inset 0 0 0 2px #8a6035,0 4px 0 #1e1209;min-height:0;min-width:0}
 #sh_view{grid-column:1;grid-row:1;display:flex;align-items:center;justify-content:center;overflow:hidden;position:relative;background:radial-gradient(circle at 28% 45%,#d9954a,#7a4e25 55%,#3b2412),repeating-linear-gradient(90deg,transparent 0 46px,rgba(0,0,0,.25) 46px 48px)}
-#sh_view::after{content:'';position:absolute;left:0;right:0;bottom:0;height:12%;background:linear-gradient(#5a3a1d,#2e1c0d);border-top:3px solid #1e1209}
+#sh_cab{position:absolute;inset:0;width:100%;height:100%}
 #sh_keep{position:absolute;left:3%;bottom:0;width:44%;height:100%;object-fit:contain;object-position:center bottom;z-index:1;filter:drop-shadow(0 0 10px rgba(255,190,90,.35))}
 #sh_keep[hidden]{display:none}
-#sh_say{position:absolute;left:50%;right:4%;top:14%;z-index:2;padding:10px 12px;background:#fff6dc;color:#14160f;border:3px solid #14160f;border-radius:16px;font-size:clamp(14px,3.4vh,22px);font-weight:700;text-align:center;line-height:1.2;transform-origin:0 100%}
+#sh_say{position:absolute;left:50%;right:4%;top:6%;z-index:2;padding:10px 12px;background:#fff6dc;color:#14160f;border:3px solid #14160f;border-radius:16px;font-size:clamp(14px,3.4vh,22px);font-weight:700;text-align:center;line-height:1.2;transform-origin:0 100%}
 #sh_say.pop{animation:shpop .3s ease-out}
 @keyframes shpop{0%{transform:scale(.6)}60%{transform:scale(1.08)}100%{transform:scale(1)}}
 #sh_say::after{content:'';position:absolute;left:-17px;bottom:14px;border:9px solid transparent;border-right:14px solid #14160f;border-left:0}
@@ -129,3 +129,5 @@ input[type=range]{display:block;width:100%;height:28px;padding:0;margin:0;backgr
 #rot .ph{display:block;width:44px;height:78px;border:4px solid #ece6d2;border-radius:10px;margin-bottom:26px;animation:rotph 2.4s ease-in-out infinite}
 @keyframes rotph{0%,20%{transform:rotate(0)}55%,80%{transform:rotate(-90deg)}100%{transform:rotate(0)}}
 @media (orientation:portrait) and (pointer:coarse){#rot{display:flex}}
+.shi em{display:inline-block;margin-top:2px;padding:1px 5px;font-size:9px;font-style:normal;font-weight:700;letter-spacing:.05em;color:#14160f;background:#7fe0c0;border-radius:4px;text-shadow:none}
+#sh_info p{line-height:1.25}
