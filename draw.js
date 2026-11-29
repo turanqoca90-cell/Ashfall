@@ -168,7 +168,7 @@ function drawMaskBoss(q){const f=Math.round(q.fz||0),now=performance.now(),t=now
    if(po===25)return .1;if(po===26)return .4;return .9+Math.sin(t*3)*.04})(),LN0=po===31?-.5*sm(Math.min(1,e/.8)):po===32?mix(-.5,.55,ezo(Math.min(1,e/.38))):po===33?-.3*sm(Math.min(1,e)):po===34?mix(-.3,.2,Math.min(1,e/.14)):0,
   CK0=po===33?1+.5*sm(Math.min(1,e)):po===34?mix(1.5,1,Math.min(1,e/.12)):1,
   LG0=po===31?-3*sm(Math.min(1,e/.8)):po===32?7*Math.sin(Math.min(1,e/.5)*Math.PI):po===33?-5*sm(Math.min(1,e)):po===34?9*Math.max(0,1-e/.3):0,
-  fade=dead?Math.max(0,1-e/2.6):1,R=q.rs||3.4,shk=po===25?2:dead?1.5:0,sc=R*(.4+.6*u);
+  fade=dead?Math.max(0,1-e/2.6):1,R=q.rs||4,shk=po===25?2:dead?1.5:0,sc=R*(.4+.6*u);
  const cdt=Math.min(.1,(now-MKL)/1000);MKL=now;MKA=po>=31&&po<=35?cA0:MKA+(cA0-MKA)*Math.min(1,cdt*9);const cA=MKA;MKB=po>=31&&po<=35?LN0:MKB+(LN0-MKB)*Math.min(1,cdt*8);const ln=MKB,ck=CK0,lg=LG0;
  ctx.save();ctx.translate(q.x+(Math.random()-.5)*shk*2,q.y+(Math.random()-.5)*shk*2);
  if(po===29){const p=Math.min(1,e/.9);ctx.fillStyle='rgba(255,90,60,.12)';ctx.beginPath();ctx.arc(0,0,210*p,0,TAU);ctx.fill();ctx.strokeStyle='rgba(255,120,80,.5)';ctx.lineWidth=3;ctx.beginPath();ctx.arc(0,0,210,0,TAU);ctx.stroke()}
@@ -183,7 +183,7 @@ function drawMaskBoss(q){const f=Math.round(q.fz||0),now=performance.now(),t=now
  ctx.save();ctx.scale(sc,sc);ctx.rotate(q.a);ctx.translate(lg,0);ctx.lineJoin='round';ctx.lineCap='round';
  if(po===26){ctx.fillStyle='rgba(75,61,44,.25)';for(let i=1;i<4;i++){ctx.beginPath();ctx.arc(-i*9,0,14-i*1.5,0,TAU);ctx.fill()}}
  const sw=q.ag&&po<25?Math.sin(t*6):0;
- const CS=1.45,hp0=[[17,-3.2],[10,3.2]],cc=Math.cos(cA),sn=Math.sin(cA);
+ const CS=1.25,hp0=[[17,-3.2],[10,3.2]],cc=Math.cos(cA),sn=Math.sin(cA);
  /* the giant Bone Club (same art as the weapon, 1.45x) sits under the hands and body */
  ctx.save();ctx.rotate(cA);ctx.translate(14*CS,0);ctx.scale(ck,ck);ctx.translate(-14*CS,0);ctx.scale(CS,CS);art(ctx,25);ctx.restore();
  if(po===32&&e<.55){const k=Math.max(0,1-e/.55),a1=cA,a0=Math.max(-1.6,cA-2);ctx.save();for(let i=0;i<6;i++){const u=a0+(a1-a0)*i/6;ctx.fillStyle='rgba(255,244,214,'+(.07+.09*i)*k+')';ctx.beginPath();ctx.arc(0,0,92,u,a1);ctx.arc(0,0,78-3*i,a1,u,true);ctx.closePath();ctx.fill()}ctx.strokeStyle='rgba(255,255,255,'+.9*k+')';ctx.lineWidth=4;ctx.beginPath();ctx.arc(0,0,90,a1-.2,a1);ctx.stroke();ctx.restore()}

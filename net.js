@@ -15,6 +15,7 @@ function onMsg(m){if(m.t==='s')snap(m);else if(m.t==='got')gotItem(m);else if(m.
  else if(m.t==='dm'){if(p){p.x=m.x;p.y=m.y}RD=null;MB=null}
  else if(m.t==='dead'){if(p&&p.inv){const items=[...p.inv,p.armor,p.shoes].filter(Boolean).map(q=>({k:q.k,s:q.s,i:q.i|0,n:q.n||1}));sendWS({t:'tomb',id:m.tb,items});p.inv=[null,null,null,null];p.armor=p.shoes=null;p.sel=-1;renderInv()}}
  else if(m.t==='bought')gotBought(m);else if(m.t==='nobuy')buyDone()
+ else if(m.t==='kp'){say(m.n>=20?'rich':'tap')}
  else if(m.t==='tg'){toast('+'+m.g+' G ('+m.n+')');snd('triangle',900,1300,.12,.16)}
  else if(m.t==='kb'){if(p){p.kx=m.x;p.ky=m.y;p.kt=.2}}
  else if(m.t==='bm'){toast(TX(m.k[0]==='n'?m.k:m.k==='dead'?'bdead':m.k==='burrow'?'bburrow':'bspawn'));if(m.k==='spawn'||m.k==='nspawn')bossRoar()}

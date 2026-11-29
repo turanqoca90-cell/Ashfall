@@ -157,7 +157,7 @@ const SHOP=(()=>{const w=300,h=220,x=(WS-w)/2,y=WS-h,dd=[{s:'t',f:.5},{s:'l',f:.
 /* shop price list [kind, stars, index, price in G] (shared code, keep identical in both files). Order = order in the shop. */
 const SHOPL=(()=>{const L=[],add=(k,s,i,pr)=>L.push([k,s,i,pr]);
  /* shop-only items (never in crates): cabin tea, stone brew, freeze grenade, airstrike flare */
- add('p',4,3,40);add('p',5,4,55);add('g',4,6,35);add('g',5,7,90);
+ add('p',4,3,40);add('p',5,4,55);add('g',4,6,35);add('g',5,7,90);add('p',4,5,45);add('p',5,6,80);add('p',5,7,60);
  add('h',2,0,5);add('h',3,0,12);add('h',5,0,30);
  add('g',3,2,8);add('g',3,3,8);add('g',3,0,10);add('g',4,4,20);add('g',5,1,25);add('g',5,5,50);
  for(const i of[0,1,2])add('p',4,i,25);

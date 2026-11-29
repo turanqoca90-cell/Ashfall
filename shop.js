@@ -9,8 +9,8 @@ const SHX={en:{shop:'Shop',only:'SHOP ONLY',safe:'Safe zone',full:'Hold the item
 for(const k in SHX){L[k].shop=SHX[k].shop}
 const SX=k=>(SHX[opts.lang]||SHX.en)[k];
 /* wooden-shop sounds (snd = tone helper from menu.js), music = shop.mp3 (silent if the file is missing), shopkeeper lines */
-const SAY={hi:'ne lazimdi qaqa',buy:'buyur qaqa',poor:'pulun catmir qaqa'};
-function say(k){const e=$('sh_say');if(!e)return;e.textContent=SAY[k];e.classList.remove('pop');void e.offsetWidth;e.classList.add('pop')}
+const SAY={hi:'ne lazimdi qaqa',buy:['Götür qaqa yaxşı gününə işlət','Buyur qaqa','O zombileri həll elə'],poor:'Qaqa nisyə mal yoxdu üz vurma',tap:['Ə qaqa nə dəyirsən','Dəymə də qaqa','Yaxşı da qaqa, bəsdi'],rich:'Na götür qaqa, 1000 G, bir də dəymə'};
+function say(k){const e=$('sh_say');if(!e)return;{const v=SAY[k];e.textContent=Array.isArray(v)?v[Math.random()*v.length|0]:v}e.classList.remove('pop');void e.offsetWidth;e.classList.add('pop')}
 const SFX={tick:()=>snd('square',190,130,.045,.07),
  open:()=>{snd('sawtooth',95,55,.4,.05);setTimeout(()=>{snd('triangle',1568,1568,.35,.07);snd('sine',2350,2350,.3,.03)},180)},
  coins:()=>{[0,70,140].forEach((d,i)=>setTimeout(()=>snd('triangle',1300+i*260,1700+i*260,.09,.12),d))},
@@ -88,8 +88,8 @@ function buy(){const it=shopItem(shopSel);if(!nearShop()||performance.now()-buyi
  buying=performance.now();sendWS({t:'buy',n:shopSel});shopDraw();setTimeout(()=>{if(shopOpen)shopDraw()},2100)}
 const shopStars=it=>it.k==='a'||it.k==='f'?'':stars(it.s)+' ';
 /* shop-only items: what they do (shown under the price) */
-const SHOD={en:{p3:'Heals 80 HP over 20s',p4:'Half damage for 15s',g6:'Freezes zombies for 4s (not bosses)',g7:'7 shells after 2s. Stand clear!'},
- tr:{p3:'20 sn boyunca 80 can verir',p4:'15 sn yarı hasar',g6:'Zombileri 4 sn dondurur (boss hariç)',g7:'2 sn sonra 7 top mermisi. Uzak dur!'}};
+const SHOD={en:{p3:'Heals 80 HP over 20s',p4:'Half damage for 15s',g6:'Freezes zombies for 4s (not bosses)',g7:'7 shells after 2s. Stand clear!',p5:'Fast legs for 60s',p6:'+20% damage for 60s',p7:'Full health at once'},
+ tr:{p3:'20 sn boyunca 80 can verir',p4:'15 sn yarı hasar',g6:'Zombileri 4 sn dondurur (boss hariç)',g7:'2 sn sonra 7 top mermisi. Uzak dur!',p5:'60 sn hızlı koşu',p6:'60 sn +%20 hasar',p7:'Anında tam can'}};
 const shopOnly=it=>(SHOD.en[it.k+it.i]&&(it.k==='p'||it.k==='g'))?(SHOD[opts.lang]||SHOD.en)[it.k+it.i]:'';
 const shopInfo=it=>shopOnly(it)||(it.k==='a'?'-'+(it.s-1)*12.5+'%':it.k==='f'?'+'+(it.s-1)*12.5+'% '+TX('spdw'):'');
 function shopPick(i){shopSel=i;SFX.tick();say(gold<SHOPL[i][3]?'poor':'hi');shopDraw()}
@@ -107,6 +107,7 @@ let buyArmed=false;$('sh_buy').onpointerdown=()=>{buyArmed=true};
 $('sh_buy').onclick=()=>{if(buyArmed)buy();buyArmed=false};
 /* shopkeeper picture: shown only if shopkeeper.webp loads */
 {const k=$('sh_keep');k.onload=()=>{k.hidden=false;$('sh_say').hidden=false};k.src='shopkeeper.webp'}
+$('sh_view').onclick=()=>{if(!shopOpen)return;sendWS({t:'keep'});SFX.tick()};
 function openShop(){if(!nearShop())return;shopOpen=true;buyArmed=false;
  /* let go of both sticks so the player stops moving and firing */
  CH=null;for(const k of['l','r'])st[k].id=null;for(const k in K)K[k]=0;

@@ -158,7 +158,7 @@ const SHOP=(()=>{const w=300,h=220,x=(WS-w)/2,y=WS-h,dd=[{s:'t',f:.5},{s:'l',f:.
 /* shop price list [kind, stars, index, price in G] (shared code, keep identical in both files). Order = order in the shop. */
 const SHOPL=(()=>{const L=[],add=(k,s,i,pr)=>L.push([k,s,i,pr]);
  /* shop-only items (never in crates): cabin tea, stone brew, freeze grenade, airstrike flare */
- add('p',4,3,40);add('p',5,4,55);add('g',4,6,35);add('g',5,7,90);
+ add('p',4,3,40);add('p',5,4,55);add('g',4,6,35);add('g',5,7,90);add('p',4,5,45);add('p',5,6,80);add('p',5,7,60);
  add('h',2,0,5);add('h',3,0,12);add('h',5,0,30);
  add('g',3,2,8);add('g',3,3,8);add('g',3,0,10);add('g',4,4,20);add('g',5,1,25);add('g',5,5,50);
  for(const i of[0,1,2])add('p',4,i,25);
@@ -207,7 +207,7 @@ function rareItem(){const s=Math.random()<.65?4:5;return{k:'w',s,i:WBS[s][Math.r
 const kc=k=>k==='w'?0:k==='g'?2:k==='p'?3:k==='a'?4:k==='y'?5:k==='f'?6:1;
 const scap=m=>m.k==='g'?(m.i===7?1:m.i===1?1:m.i===5?2:3):m.k==='p'?2:m.k==='h'?(m.s===2?4:m.s===3?3:2):1;
 const snn=m=>Math.max(1,Math.min(scap(m),(m.n|0)||1));
-const validItem=m=>m&&((m.k==='y'&&m.s===3&&m.i===0)||((m.k==='a'||m.k==='f')&&m.i===0&&(m.s===2||m.s===3||m.s===4||m.s===5))||(m.k==='g'&&((m.i===0&&m.s===3)||(m.i===1&&m.s===5)||(m.i===5&&m.s===5)||((m.i===2||m.i===3)&&m.s===3)||(m.i===4&&m.s===4)))||(m.k==='p'&&m.s===4&&(m.i===0||m.i===1||m.i===2))||(m.k==='w'&&m.s===6&&(m.i===24||m.i===25))||(m.k==='p'&&((m.i===3&&m.s===4)||(m.i===4&&m.s===5)))||(m.k==='g'&&((m.i===6&&m.s===4)||(m.i===7&&m.s===5)))||(m.k==='w'&&m.s>=1&&m.s<=6&&WBS[m.s].includes(m.i))||(m.k==='h'&&(m.s===2||m.s===3||m.s===5)));
+const validItem=m=>m&&((m.k==='y'&&m.s===3&&m.i===0)||((m.k==='a'||m.k==='f')&&m.i===0&&(m.s===2||m.s===3||m.s===4||m.s===5))||(m.k==='g'&&((m.i===0&&m.s===3)||(m.i===1&&m.s===5)||(m.i===5&&m.s===5)||((m.i===2||m.i===3)&&m.s===3)||(m.i===4&&m.s===4)))||(m.k==='p'&&m.s===4&&(m.i===0||m.i===1||m.i===2))||(m.k==='w'&&m.s===6&&(m.i===24||m.i===25))||(m.k==='p'&&((m.i===3&&m.s===4)||(m.i===4&&m.s===5)||(m.i===5&&m.s===4)||(m.i===6&&m.s===5)||(m.i===7&&m.s===5)))||(m.k==='g'&&((m.i===6&&m.s===4)||(m.i===7&&m.s===5)))||(m.k==='w'&&m.s>=1&&m.s<=6&&WBS[m.s].includes(m.i))||(m.k==='h'&&(m.s===2||m.s===3||m.s===5)));
 /* zombie pathfinding: a blocked-cell grid plus a breadth-first distance field toward the target */
 const CS=16,NC=400,FR=38,FW=77,DX=[1,-1,0,0,1,1,-1,-1],DY=[0,0,1,-1,1,-1,1,-1],BLK=new Uint8Array(NC*NC),FC=new Map();let fbud=0;
 for(const q of walls.concat(TK)){const x0=Math.max(0,Math.floor((q.x-9)/CS)),x1=Math.min(NC-1,Math.floor((q.x+q.w+9)/CS)),y0=Math.max(0,Math.floor((q.y-9)/CS)),y1=Math.min(NC-1,Math.floor((q.y+q.h+9)/CS));for(let cy=y0;cy<=y1;cy++)for(let cx=x0;cx<=x1;cx++)BLK[cy*NC+cx]=1}
@@ -283,6 +283,10 @@ function endLife(o){bikeLeave(o);o.life=false}
 /* zombies are pushed back out of the shop */
 function shopOut(z,r){if(!inShop(z.x,z.y,r))return;const S=SHOP,e=[[z.x-(S.x-r),S.x-r,z.y],[S.x+S.w+r-z.x,S.x+S.w+r,z.y],[z.y-(S.y-r),z.x,S.y-r],[S.y+S.h+r-z.y,z.x,S.y+S.h+r]].filter(v=>v[1]>=r&&v[1]<=WS-r&&v[2]>=r&&v[2]<=WS-r).sort((a,b)=>a[0]-b[0])[0];z.x=e[1];z.y=e[2]}
 const harm=(o,d)=>{if(inShop(o.x,o.y))return;o.hp-=d*(1-.125*(o.ar||0))*(o.stone>Date.now()?.5:1)};
+/* PVP (whole map): players hurt each other with bullets, melee, beams and grenades. No PvP if either one stands in the shop, the victim has the
+   invincibility potion, or either one is within 5 s of spawning. The killer takes all of the victim's gold (so the tomb has none). Returns true if it hit. */
+function pvp(a,v,d){const n=Date.now();if(!a||!a.ws||!v.ws||a===v||!a.alive||!v.alive||inShop(a.x,a.y)||inShop(v.x,v.y)||v.inv>n||v.sp>n||a.sp>n)return false;harm(v,d);
+ if(v.hp<=0){const g=v.g||0;if(g){v.g=0;pay(a,g);send(a,{t:'tg',g,n:v.name||'Survivor'})}a.k=(a.k||0)+1;die(v)}return true}
 /* tombstones: left where a player died, 50 hp, holds the loot the client reports; player weapons and explosions break it and the loot spills.
    No damage in the first second (so the blast that killed you cannot break it). After 5 min it crumbles on its own and drops the loot. */
 let TOMBS=[],tbid=1;
@@ -313,7 +317,7 @@ function explode(z){const x=z.x,y=z.y;tombBoom(x,y,EXR);
  evs.push([Math.round(x),Math.round(y)]);noise(x,y)}
 const NR=125;
 function blast(x,y,own){WD=++wdc;tombBoom(x,y,NR,own);
- for(const o of P.values()){if(!o.alive)continue;const d=Math.hypot(o.x-x,o.y-y);if(d<NR&&(d<45||los(x,y,o.x,o.y))){harm(o,Math.round(90*(1-.7*d/NR)));if(o.hp<=0)die(o)}}
+ for(const o of P.values()){if(!o.alive)continue;const d=Math.hypot(o.x-x,o.y-y);if(d<NR&&(d<45||los(x,y,o.x,o.y))){{const dm=Math.round(90*(1-.7*d/NR));if(own&&own.ws&&own!==o)pvp(own,o,dm);else{harm(o,dm);if(o.hp<=0)die(o)}}}}
  for(const q of zs){if(q.dead)continue;const d=Math.hypot(q.x-x,q.y-y);if(d<NR&&(d<45||los(x,y,q.x,q.y))){hurt(q,Math.round(170*(1-.5*d/NR)),own);if(q.hp>0&&q.kd===4&&q.fz<=0)q.fz=.4}}WD=0;
  evs.push([Math.round(x),Math.round(y)]);noise(x,y)}
 /* auto turret (5 star throwable): lands, shoots the nearest visible zombie within 380 px for 30 s */
@@ -331,11 +335,11 @@ function noise(x,y){for(const z of zs)if(Math.hypot(z.x-x,z.y-y)<340&&!z.los&&!(
 async function handle(o,m){
  if(m.t==='join'){o.name=String(m.name||'').replace(/[<>&"]/g,'').trim().slice(0,14)||'Survivor';o.skin=Math.max(0,Math.min(30,m.skin|0));o.u=true;if(DW.size)send(o,{t:'wl',d:[...DW.keys()]});return}
  if(!o.u)return;
- if(m.t==='spawn'){endLife(o);W.tags.delete(o.id);o.alive=true;o.life=true;o.hp=100;o.ar=0;o.k=0;o.x=cl(m.x);o.y=cl(m.y);o.rev=0;o.rage=0;o.weak=0;o.inv=0;o.tea=0;o.stone=0;o.cs=0;o.cg=0;o.t0=Date.now();return}
+ if(m.t==='spawn'){endLife(o);W.tags.delete(o.id);o.alive=true;o.life=true;o.hp=100;o.ar=0;o.k=0;o.x=cl(m.x);o.y=cl(m.y);o.rev=0;o.rage=0;o.weak=0;o.inv=0;o.sp=Date.now()+5000;o.tea=0;o.stone=0;o.cs=0;o.cg=0;o.t0=Date.now();return}
  if(m.t==='tomb'){tombFill(o,m);return}/* sent right after dying, so it must come before the alive check */
  if(!o.alive)return;
  if(m.t==='pos'){const rd=o.riding;if(rd!=='p'){o.x=cl(m.x);o.y=cl(m.y)}o.a=+m.a||0;if(rd==='d'){const b=bikeOf(o);if(b){b.x=o.x;b.y=o.y;b.a=+m.ba||0;b.sp=Math.max(0,Math.min(500,+m.bv||0));b.lt=Date.now()}}o.w=Math.max(0,Math.min(WP.length-1,m.w|0));o.cg=WP[o.w].chg?Math.max(0,Math.min(100,m.cg|0)):0;o.c=o.skin|0;o.ar=Math.max(0,Math.min(4,m.ar|0))}
- else if(m.t==='buff'){if(m.k==='rage')o.rage=Date.now()+30000;else if(m.k==='inv')o.inv=Date.now()+15000;else if(m.k==='tea')o.tea=Date.now()+20000;else if(m.k==='stone')o.stone=Date.now()+15000}
+ else if(m.t==='buff'){if(m.k==='rage')o.rage=Date.now()+30000;else if(m.k==='inv')o.inv=Date.now()+15000;else if(m.k==='rage2')o.rage=Date.now()+60000;else if(m.k==='tea')o.tea=Date.now()+20000;else if(m.k==='stone')o.stone=Date.now()+15000}
  else if(m.t==='chg')o.cs=Date.now();/* bone club: the charge starts */
  else if(m.t==='bike')bikeGo(o);
  else if(m.t==='nade'){if(!o.alive||typeof m.a!=='number'||Date.now()-(o.ln||0)<300)return;o.ln=Date.now();let x=o.x,y=o.y;if(typeof m.x==='number'&&typeof m.y==='number'&&Math.hypot(m.x-o.x,m.y-o.y)<120){x=cl(m.x);y=cl(m.y);o.x=x;o.y=y}
@@ -348,6 +352,7 @@ async function handle(o,m){
   for(const g of pr.gl){g.ttl=30;GI.push(g)}
   send(o,{t:'gi',g:pr.ng})}
  else if(m.t==='pick'){const i=GI.findIndex(g=>g.id===m.id);if(i<0)return;const g=GI[i];if(g.hold===o.id||Math.hypot(o.x-g.x,o.y-g.y)>45)return;GI.splice(i,1);send(o,{t:'got',it:{k:g.k,s:g.s,i:g.i||0,n:g.n||1}})}
+ else if(m.t==='keep'){const n=Date.now();if(!o.alive||!inShop(o.x,o.y)||n-(o.kl||0)<150)return;o.kl=n;o.kc=(o.kc||0)+1;if(o.kc===20&&!o.kz){o.kz=1;pay(o,1000);send(o,{t:'tg',g:1000,n:'Shopkeeper'})}send(o,{t:'kp',n:o.kc===20?20:Math.min(o.kc,19)})}
  else if(m.t==='mask'){const n=Date.now();if(!o.alive||n-(o.kt||0)<3000||Math.hypot(o.x-MK.x,o.y-MK.y)>150)return;o.kt=n;if(MB.z&&MB.st==='idle'){MB.st='glow';MB.t=2.4;MB.z.fz=21}}
  else if(m.t==='key'){const n=Date.now();if(!o.alive||n-(o.kt||0)<3000||Math.hypot(o.x-KS.x,o.y-KS.y)>130)return;o.kt=n;
   if(NB.st!=='idle'||n<NB.cdUntil){send(o,{t:'got',it:{k:'y',s:3,i:0,n:1}});send(o,{t:'bm',k:'nwait'});return}
@@ -358,9 +363,9 @@ async function handle(o,m){
  else if(m.t==='drop'){if(!validItem(m)||GI.length>400)return;GI.push({id:gid++,x:o.x+Math.cos(o.a)*26,y:o.y+Math.sin(o.a)*26,k:m.k,s:m.s,i:m.i,n:snn(m),ttl:30,hold:o.id})}
  else if(m.t==='fire'){const w=WP[m.w|0];if(!w||typeof m.a!=='number')return;const now=Date.now();if(now-o.lf<(w.ramp?w.ramp[1]:w.rate)*700)return;
   o.lf=now;let wd=w.d,wr=w.rg,wa=w.arc,full=0,kc2=0;if(w.chg){/* charge is limited by the time the server saw it start */const c=Math.max(0,Math.min(+m.ch||0,o.cs?((now-o.cs)/1000+.15)/w.chg:0,1));o.cs=0;o.cg=0;wd=w.d+(w.d2-w.d)*c;wr=w.rg+(w.rg2-w.rg)*c;wa=w.arc+(w.arc2-w.arc)*c;full=c>=.98;kc2=c}if(typeof m.x==='number'&&typeof m.y==='number'&&Math.hypot(m.x-o.x,m.y-o.y)<120){o.x=cl(m.x);o.y=cl(m.y)}o.f++;o.fa=m.a;o.w=m.w|0;o.rev=1.5;
-  if(w.me){WD=++wdc;for(const z of zs){const a=Math.atan2(z.y-o.y,z.x-o.x),d=Math.hypot(z.x-o.x,z.y-o.y);if(d<wr+12*z.rs&&Math.abs(Math.atan2(Math.sin(a-m.a),Math.cos(a-m.a)))<wa&&(!w.chg||z.bs||z.mw||los(o.x,o.y,z.x,z.y))){hurt(z,wd*dmx(o),o);if(w.chg)clubKnock(z,o,30+50*kc2)}}WD=0;if(full){evs.push([Math.round(o.x+Math.cos(m.a)*70),Math.round(o.y+Math.sin(m.a)*70),70,2]);noise(o.x,o.y)}for(const t of TOMBS.slice()){const a=Math.atan2(t.y-o.y,t.x-o.x),d=Math.hypot(t.x-o.x,t.y-o.y);if(d<wr+12&&Math.abs(Math.atan2(Math.sin(a-m.a),Math.cos(a-m.a)))<wa&&los(o.x,o.y,t.x,t.y))tombHurt(t,wd*dmx(o),o)}if(w.lo)noise(o.x,o.y)}
+  if(w.me){WD=++wdc;for(const z of zs){const a=Math.atan2(z.y-o.y,z.x-o.x),d=Math.hypot(z.x-o.x,z.y-o.y);if(d<wr+12*z.rs&&Math.abs(Math.atan2(Math.sin(a-m.a),Math.cos(a-m.a)))<wa&&(!w.chg||z.bs||z.mw||los(o.x,o.y,z.x,z.y))){hurt(z,wd*dmx(o),o);if(w.chg)clubKnock(z,o,30+50*kc2)}}WD=0;for(const v of P.values()){if(v===o||!v.alive)continue;const a=Math.atan2(v.y-o.y,v.x-o.x),d=Math.hypot(v.x-o.x,v.y-o.y);if(d<wr+14&&Math.abs(Math.atan2(Math.sin(a-m.a),Math.cos(a-m.a)))<wa&&los(o.x,o.y,v.x,v.y)&&pvp(o,v,wd*dmx(o))&&w.chg&&v.alive)send(v,{t:'kb',x:Math.round(Math.cos(a)*(40+60*kc2)),y:Math.round(Math.sin(a)*(40+60*kc2))})}if(full){evs.push([Math.round(o.x+Math.cos(m.a)*70),Math.round(o.y+Math.sin(m.a)*70),70,2]);noise(o.x,o.y)}for(const t of TOMBS.slice()){const a=Math.atan2(t.y-o.y,t.x-o.x),d=Math.hypot(t.x-o.x,t.y-o.y);if(d<wr+12&&Math.abs(Math.atan2(Math.sin(a-m.a),Math.cos(a-m.a)))<wa&&los(o.x,o.y,t.x,t.y))tombHurt(t,wd*dmx(o),o)}if(w.lo)noise(o.x,o.y)}
   else if(w.beam){noise(o.x,o.y);const ca=Math.cos(m.a),sa=Math.sin(m.a);let L=0;while(L<w.rg&&!inWall(o.x+ca*L,o.y+sa*L))L+=8;
-   WD=++wdc;for(const z of zs){const dx=z.x-o.x,dy=z.y-o.y,t=dx*ca+dy*sa;if(t<0||t>L+12)continue;if(Math.abs(-dx*sa+dy*ca)<14*z.rs+8)hurt(z,w.d*dmx(o),o)}WD=0;for(const q of TOMBS.slice()){const dx=q.x-o.x,dy=q.y-o.y,t=dx*ca+dy*sa;if(t>=0&&t<=L+12&&Math.abs(-dx*sa+dy*ca)<22)tombHurt(q,w.d*dmx(o),o)}}
+   WD=++wdc;for(const z of zs){const dx=z.x-o.x,dy=z.y-o.y,t=dx*ca+dy*sa;if(t<0||t>L+12)continue;if(Math.abs(-dx*sa+dy*ca)<14*z.rs+8)hurt(z,w.d*dmx(o),o)}WD=0;for(const v of P.values()){if(v===o||!v.alive)continue;const dx=v.x-o.x,dy=v.y-o.y,t=dx*ca+dy*sa;if(t<0||t>L+12)continue;if(Math.abs(-dx*sa+dy*ca)<18)pvp(o,v,w.d*dmx(o))}for(const q of TOMBS.slice()){const dx=q.x-o.x,dy=q.y-o.y,t=dx*ca+dy*sa;if(t>=0&&t<=L+12&&Math.abs(-dx*sa+dy*ca)<22)tombHurt(q,w.d*dmx(o),o)}}
   else{noise(o.x,o.y);for(let i=0;i<w.pel;i++){const a=m.a+sprd(w),sp=w.sp||700;bullets.push({x:o.x,y:o.y,x0:o.x,y0:o.y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,l:w.rg/sp,rg:w.rg,fo:w.fo,pi:w.pi,pn:w.pn||0,pf:w.pf,hz:(w.pi||w.pn)?[]:null,d:w.d*dmx(o),o,bm:w.bm?w:null,a0:a})}}}
 }
 
@@ -486,7 +491,7 @@ function mkTick(dt,al){const z=MB.z;
  if(MB.st==='cool'){if(Date.now()>=MB.cdUntil)mkMake();return}
  if(!z||MB.st==='idle')return;
  if(MB.st==='glow'){if((MB.t-=dt)<=0){MB.st='rise';MB.t=2.6;z.fz=22}return}
- if(MB.st==='rise'){if((MB.t-=dt)<=0){const n=Math.max(1,al.filter(o=>Math.hypot(o.x-MK.x,o.y-MK.y)<1100).length),hp=5500+650*(n-1);z.hp=z.mh=hp;z.rs=3.4;z.sp=112;z.fz=23;z.a=Math.PI/2;z.cd=1.2;MB.st='form';MB.t=.9;MB.cc=0;MB.away=0;MB.tg=null;MB.lt=0}return}
+ if(MB.st==='rise'){if((MB.t-=dt)<=0){const n=Math.max(1,al.filter(o=>Math.hypot(o.x-MK.x,o.y-MK.y)<1100).length),hp=5500+650*(n-1);z.hp=z.mh=hp;z.rs=4;z.sp=126;z.fz=23;z.a=Math.PI/2;z.cd=1.2;MB.st='form';MB.t=.9;MB.cc=0;MB.away=0;MB.tg=null;MB.lt=0}return}
  if(MB.st==='form'){if((MB.t-=dt)<=0){MB.st='walk';z.fz=24}return}
  if(z.dead){if(MB.st!=='dying'){MB.st='dying';MB.t=2.6;z.fz=27;z.ag=0;mkKillMin()}if((MB.t-=dt)>0)return;DIED.push(z.id);const i=zs.indexOf(z);if(i>=0)zs.splice(i,1);
   for(let k=0;k<6;k++)evs.push([Math.round(z.x+(Math.random()-.5)*150),Math.round(z.y+(Math.random()-.5)*150),k?110:240]);
@@ -524,6 +529,7 @@ function tick(){const dt=.05,al=[...P.values()].filter(o=>o.alive);bikeTick();
 function bmBurst(b,sx,sy){const w=b.bm,x=b.x-sx,y=b.y-sy;for(let k=0;k<w.bn;k++){const a=b.a0+k/w.bn*Math.PI*2,sp=w.sp||700;bullets.push({x,y,x0:x,y0:y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,l:w.br/sp,rg:w.br,fo:w.fo,pn:w.bp||0,hz:[],d:b.d,o:b.o})}}
  for(let s=0;s<8;s++)for(let i=bullets.length-1;i>=0;i--){const b=bullets[i];if(b.bm){if(!b.T){const sp0=Math.hypot(b.vx,b.vy);b.T=b.bm.rg*2/sp0;b.v0x=b.vx;b.v0y=b.vy;b.l=b.T+b.bm.fu;b.L0=b.l}const f0=Math.max(0,1-(b.L0-b.l)/b.T);b.vx=b.v0x*f0;b.vy=b.v0y*f0}b.x+=b.vx*dt/8;b.y+=b.vy*dt/8;b.l-=dt/8;let dead=b.l<=0||inWall(b.x,b.y);
   if(!dead&&!b.bm)for(const z of zs)if(Math.hypot(z.x-b.x,z.y-b.y)<14*z.rs&&!(b.hz&&b.hz.includes(z))&&!(z.bs&&b.wh)&&!(z.mw&&(z.mw.hp<=0||(b.mh&&b.mh.includes(z.mw))))){if(b.bm){dead=true;break}const dd=Math.hypot(b.x-b.x0,b.y-b.y0);WBK=b;hurt(z,b.fo?b.d*(1.7-1.15*Math.min(1,dd/b.rg)):b.d,b.o);WBK=null;if(b.hz)b.hz.push(z);if(!(b.pi&&dd<b.pi)&&!(b.pn>0&&b.pn--))dead=true;else if(b.pf)b.d*=b.pf;break}
+  if(!dead&&!b.bm&&b.o&&b.o.ws)for(const v of al)if(v!==b.o&&v.alive&&Math.hypot(v.x-b.x,v.y-b.y)<16&&!(b.hz&&b.hz.includes(v))){const dd=Math.hypot(b.x-b.x0,b.y-b.y0);if(pvp(b.o,v,b.fo?b.d*(1.7-1.15*Math.min(1,dd/b.rg)):b.d)){if(b.hz)b.hz.push(v);if(!(b.pi&&dd<b.pi)&&!(b.pn>0&&b.pn--))dead=true;else if(b.pf)b.d*=b.pf;break}}
   if(!dead&&TOMBS.length)for(const t of TOMBS)if(Date.now()-t.born>=1000&&Math.hypot(t.x-b.x,t.y-b.y)<16){if(!b.bm)tombHurt(t,b.d,b.o);dead=true;break}
   if(dead&&b.bm)bmBurst(b,b.vx*dt/8,b.vy*dt/8);
   if(dead)bullets.splice(i,1)}
