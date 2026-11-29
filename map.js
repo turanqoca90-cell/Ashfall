@@ -164,6 +164,9 @@ const SHOPL=(()=>{const L=[],add=(k,s,i,pr)=>L.push([k,s,i,pr]);
  for(const k of['a','f'])for(const[s,pr]of[[2,25],[3,60],[4,120],[5,220]])add(k,s,0,pr);
  add('y',3,0,100);return L})();
 const inShop=(x,y,m=0)=>x>SHOP.x-m&&x<SHOP.x+SHOP.w+m&&y>SHOP.y-m&&y<SHOP.y+SHOP.h+m;
+/* Omega Coins: kept in their own list (not in item slots), dropped on death. Index = item i. slots = extra chest slots the coin adds.
+   A new coin also needs: OMN in server.js, art colours in world.js (OMC), names om<i> / om<i>d in menu.js. */
+const OMEGA=[{id:'sand',slots:0},{id:'nurlan',slots:0},{id:'quail',slots:0}];
 let _n=0;const CR=[];bl.forEach(b=>b.cr.forEach(q=>{q.id=_n++;q.b=b;CR.push(q)}));
 for(let i=0;i<700;i++){const x=R0()*WS,y=R0()*WS,r=22+R0()*10;if(bl.some(b=>x>b.x-r-12&&x<b.x+b.w+r+12&&y>b.y-r-12&&y<b.y+b.h+r+12))continue;trees.push([x,y,r])}
 for(let i=0;i<550;i++){const x=R0()*WS/2,y=WS/2+R0()*WS/2,r=22+R0()*10;if(bl.some(b=>x>b.x-r-12&&x<b.x+b.w+r+12&&y>b.y-r-12&&y<b.y+b.h+r+12))continue;trees.push([x,y,r])}

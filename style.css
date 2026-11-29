@@ -47,7 +47,7 @@ input{width:100%;box-sizing:border-box;padding:12px;font:inherit;font-size:16px;
 #bm{width:min(92vw,80vh);height:min(92vw,80vh);border:2px solid var(--line);border-radius:12px}
 #bigmap p{margin:10px 0 0;font-size:13px;opacity:.7}
 .sm{display:block;width:100%;padding:10px;margin-top:8px;font-size:14px}
-#fullb{position:fixed;top:calc(env(safe-area-inset-top,0px) + 14px);left:calc(175px*var(--bs) + 48px);right:128px;text-align:center;font-size:11px;font-weight:700;color:var(--acc);background:var(--panel);border:1.5px solid var(--line);border-radius:10px;padding:3px 0;white-space:nowrap;overflow:hidden;pointer-events:none;display:none}
+#fullb{position:fixed;top:calc(env(safe-area-inset-top,0px) + 14px);left:calc(210px*var(--bs) + 53px);right:128px;text-align:center;font-size:11px;font-weight:700;color:var(--acc);background:var(--panel);border:1.5px solid var(--line);border-radius:10px;padding:3px 0;white-space:nowrap;overflow:hidden;pointer-events:none;display:none}
 #mute{position:fixed;right:12px;top:calc(env(safe-area-inset-top,0px) + 166px);width:108px;padding:4px;font-size:11px}
 
 .sl img{width:calc(30px*var(--bs));height:calc(20px*var(--bs))}
@@ -131,3 +131,17 @@ input[type=range]{display:block;width:100%;height:28px;padding:0;margin:0;backgr
 @media (orientation:portrait) and (pointer:coarse){#rot{display:flex}}
 .shi em{display:inline-block;margin-top:2px;padding:1px 5px;font-size:9px;font-style:normal;font-weight:700;letter-spacing:.05em;color:#14160f;background:#7fe0c0;border-radius:4px;text-shadow:none}
 #sh_info p{line-height:1.25}
+/* chest: button left of the hotbar, panel under it */
+.sl.chb{background:rgba(150,100,45,.35);border-color:rgba(242,193,78,.7)}
+.sl.chb.on{background:rgba(242,193,78,.45);outline:2px solid #f2c14e;outline-offset:1px}
+#chest{display:none;position:absolute;left:0;top:calc(46px*var(--bs) + 24px);z-index:2;width:272px;box-sizing:border-box;padding:8px;flex-direction:column;gap:6px;background:rgba(22,24,19,.94);border:2px solid rgba(242,193,78,.7);border-radius:12px;pointer-events:auto}
+#chest.open{display:flex}
+#ch_slots{display:flex;flex-wrap:wrap;align-items:center;gap:5px}
+#ch_slots p{flex:1;min-width:110px;margin:0;font-size:11px;line-height:1.2;opacity:.7}
+#ch_coins{max-height:min(150px,34vh);overflow-y:auto;touch-action:pan-y;overscroll-behavior:contain;display:flex;flex-direction:column;gap:5px}
+#ch_coins .om{flex:none;display:flex;align-items:center;gap:8px;padding:5px 8px;background:rgba(236,230,210,.08);border:1.5px solid var(--line);border-radius:10px}
+#ch_coins .om div{flex:1;min-width:0}
+#ch_coins .om b{display:block;font-size:12px;color:var(--star)}
+#ch_coins .om span{display:block;font-size:11px;line-height:1.25}
+#ch_coins .om img{flex:none;width:52px;height:34px}
+#ch_coins .none{margin:2px 0;font-size:12px;opacity:.6;text-align:center}
