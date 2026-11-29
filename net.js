@@ -41,7 +41,7 @@ function snap(m){SID=m.i;TBS=m.tb||[];MYG=m.mt||[];PL=m.p;gi=(m.gi||[]).map(e=>(
  {const n=performance.now();for(const k in pcm)if(n-pcm[k]>1500)delete pcm[k];else if(!cm[k])cm[k]=1;PGI=PGI.filter(q=>n-q.t<900&&!gi.some(x=>x.id===q.e[0])&&!PK[q.e[0]]);for(const q of PGI)gi.push(gmap(q.e))}
  const nz=[],seen={};
  for(const e of m.z){seen[e[0]]=1;let z=zmap[e[0]];if(!z)z=zmap[e[0]]={x:e[1],y:e[2],ph:e[0]*1.7%6};
-  if(z.pkd){if(performance.now()-z.pkd<1500)continue;z.pkd=0}z.id=e[0];z.tx=e[1];z.ty=e[2];z.a=e[3]/100;z.hp=(z.pt&&performance.now()-z.pt<700)?Math.max(1,Math.min(e[4],z.php)):e[4];z.mh=e[5];z.kd=e[6];z.rs=e[7]/10;z.ag=e[8];z.hit=e[9]?.1:0;z.fz=(e[10]||0)/10;if(z.fz>0&&e[6]!==13&&e[6]!==14&&e[6]!==17&&p&&Math.hypot(e[1]-p.x,e[2]-p.y)<500)snd('n',2600,0,.07,.05);z.ice=e[11]|0;z.zn=zoneAt(e[1],e[2]);nz.push(z)}
+  if(z.pkd){if(performance.now()-z.pkd<1500)continue;z.pkd=0}z.id=e[0];z.tx=e[1];z.ty=e[2];z.a=e[3]/100;z.hp=(z.pt&&performance.now()-z.pt<700)?Math.max(1,Math.min(e[4],z.php)):e[4];z.mh=e[5];z.kd=e[6];z.rs=e[7]/10;z.ag=e[8];z.hit=e[9]?.1:0;z.fz=(e[10]||0)/10;if(z.fz>0&&e[6]!==13&&e[6]!==14&&e[6]!==17&&e[6]!==19&&e[6]!==20&&p&&Math.hypot(e[1]-p.x,e[2]-p.y)<500)snd('n',2600,0,.07,.05);z.ice=e[11]|0;z.zn=zoneAt(e[1],e[2]);nz.push(z)}
  const died=new Set(m.dd||[]);
  for(const k in zmap)if(!seen[k]){const z=zmap[k];if(died.has(+k)&&!z.pkd)dying.push({t:0,q:Object.assign({},z,{hit:0,hl:0,fz:0,hp:z.mh})});if(p){const d=Math.hypot(z.x-p.x,z.y-p.y);if(d<700&&z.kd!==12)snd('sawtooth',170,40,.3,.05+.18*(1-d/700))}delete zmap[k]}
  zs=nz;

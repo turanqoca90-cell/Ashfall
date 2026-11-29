@@ -6,7 +6,7 @@ function rng(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t
 /* four regions: 1 grasslands (top left, spawn), 2 desert (top right), 3 dense forest (bottom left), 4 snow land (bottom right) */
 const zoneAt=(x,y)=>x<WS/2?(y<WS/2?1:3):(y<WS/2?2:4);
 const ZN=['','Outskirts','Midlands','The Core'],RF=['#7a5c4a','#5f6b73','#6b5d78','#8a7a55','#4f6a5a'];
-const WP=[{nm:'Fists',st:0,me:1,d:10,rate:.5,rg:44,arc:.9},{nm:'Pistol',st:1,d:22,rate:.4,pel:1,spr:.04,rg:480},{nm:'SMG',st:2,d:13,rate:.11,pel:1,spr:.14,rg:420},{nm:'Shotgun',st:3,d:16,rate:.75,pel:8,spr:.09,gs:1,fo:1,pi:50,rg:300},{nm:'Rifle',st:4,d:42,rate:.36,pel:1,spr:.02,rg:640,sp:1250},{nm:'Plasma gun',st:5,d:28,rate:.07,pel:1,spr:.06,rg:560},{nm:'Crowbar',st:1,me:1,d:22,rate:.55,rg:58,arc:1},{nm:'Sword',st:2,me:1,d:34,rate:.45,rg:80,arc:1.4},{nm:'SCAR',st:3,d:21,rate:.14,pel:1,spr:.05,rg:520,sp:900},{nm:'Handcannon',st:4,d:90,rate:.75,pel:1,spr:.015,fo:1,pn:1,rg:600,sp:1500},{nm:'Minigun',st:5,d:20,rate:.24,ramp:[.24,.04,2.5],pel:1,spr:.13,rg:520,sp:800},{nm:'Fire Axe',st:3,me:1,d:55,rate:.7,rg:76,arc:1.3},{nm:'Katana',st:4,me:1,d:40,rate:.3,rg:94,arc:1.1},{nm:'Chainsaw',st:5,me:1,lo:1,d:14,rate:.07,rg:68,arc:1},{nm:'Revolver',st:1,d:34,rate:.5,pel:1,spr:.03,rg:500,sp:800},{nm:'Carbine',st:2,d:18,rate:.2,pel:1,spr:.04,rg:520,sp:850},{nm:'Crossbow',st:3,d:75,rate:.9,pel:1,spr:.01,pn:2,pf:.7,rg:650,sp:1100},{nm:'Sniper',st:4,d:115,rate:1.05,pel:1,spr:.004,pn:3,rg:1000,sp:3400},{nm:'Laser Cannon',st:5,beam:1,d:55,rate:.55,pel:1,rg:1000},{nm:'MP40',st:4,d:15,rate:.085,pel:1,spr:.06,rg:460,sp:950},{nm:'Wyrmfang',st:6,d:48,rate:.16,pel:3,spr:.07,pn:3,pf:.85,rg:720,sp:1300},{nm:'Flamethrower',st:5,d:10,rate:.05,pel:1,spr:.32,pn:9,pf:.92,rg:200,sp:520},{nm:'Baseball Bat',st:1,me:1,d:20,rate:.5,rg:62,arc:1.1},{nm:'Hunting Bow',st:2,d:32,rate:.55,pel:1,spr:.01,pn:1,pf:.8,rg:560,sp:1000},{nm:'Nurlan dur Tullan',st:6,d:34,rate:.9,pel:1,spr:.03,fo:1,rg:260,sp:850,nd:1,bm:1,bn:16,br:190,bp:1,fu:.2},{nm:'Bone Club',st:6,me:1,chg:2.2,d:45,d2:280,rg:104,rg2:140,arc:1.1,arc2:1.6,rate:1}];
+const WP=[{nm:'Fists',st:0,me:1,d:10,rate:.5,rg:44,arc:.9},{nm:'Pistol',st:1,d:22,rate:.4,pel:1,spr:.04,rg:480},{nm:'SMG',st:2,d:13,rate:.11,pel:1,spr:.14,rg:420},{nm:'Shotgun',st:3,d:16,rate:.75,pel:8,spr:.09,gs:1,fo:1,pi:50,rg:300},{nm:'Rifle',st:4,d:42,rate:.36,pel:1,spr:.02,rg:640,sp:1250},{nm:'Plasma gun',st:5,d:28,rate:.07,pel:1,spr:.06,rg:560},{nm:'Crowbar',st:1,me:1,d:22,rate:.55,rg:58,arc:1},{nm:'Sword',st:2,me:1,d:34,rate:.45,rg:80,arc:1.4},{nm:'SCAR',st:3,d:21,rate:.14,pel:1,spr:.05,rg:520,sp:900},{nm:'Handcannon',st:4,d:90,rate:.75,pel:1,spr:.015,fo:1,pn:1,rg:600,sp:1500},{nm:'Minigun',st:5,d:20,rate:.24,ramp:[.24,.04,2.5],pel:1,spr:.13,rg:520,sp:800},{nm:'Fire Axe',st:3,me:1,d:55,rate:.7,rg:76,arc:1.3},{nm:'Katana',st:4,me:1,d:40,rate:.3,rg:94,arc:1.1},{nm:'Chainsaw',st:5,me:1,lo:1,d:14,rate:.07,rg:68,arc:1},{nm:'Revolver',st:1,d:34,rate:.5,pel:1,spr:.03,rg:500,sp:800},{nm:'Carbine',st:2,d:18,rate:.2,pel:1,spr:.04,rg:520,sp:850},{nm:'Crossbow',st:3,d:75,rate:.9,pel:1,spr:.01,pn:2,pf:.7,rg:650,sp:1100},{nm:'Sniper',st:4,d:115,rate:1.05,pel:1,spr:.004,pn:3,rg:1000,sp:3400},{nm:'Laser Cannon',st:5,beam:1,d:55,rate:.55,pel:1,rg:1000},{nm:'MP40',st:4,d:15,rate:.085,pel:1,spr:.06,rg:460,sp:950},{nm:'Wyrmfang',st:6,d:48,rate:.16,pel:3,spr:.07,pn:3,pf:.85,rg:720,sp:1300},{nm:'Flamethrower',st:5,d:10,rate:.05,pel:1,spr:.32,pn:9,pf:.92,rg:200,sp:520},{nm:'Baseball Bat',st:1,me:1,d:20,rate:.5,rg:62,arc:1.1},{nm:'Hunting Bow',st:2,d:32,rate:.55,pel:1,spr:.01,pn:1,pf:.8,rg:560,sp:1000},{nm:'Nurlan dur Tullan',st:6,d:34,rate:.9,pel:1,spr:.03,fo:1,rg:260,sp:850,nd:1,bm:1,bn:16,br:190,bp:1,fu:.2},{nm:'Bone Club',st:6,me:1,chg:2.2,d:45,d2:420,rg:125,rg2:170,arc:1.1,arc2:1.6,rate:1}];
 const WBS=[null,[1,6,14,22],[2,7,15,23],[3,8,11,16],[4,9,12,17,19],[5,10,13,18,21],[20]];
 const sprd=w=>{if(w.gs){let u=0;while(!u)u=Math.random();return Math.max(-.3,Math.min(.3,Math.sqrt(-2*Math.log(u))*Math.cos(TAU*Math.random())*w.spr))}return(Math.random()-.5)*w.spr*2};
 const HL=['','Bandage','Painkillers','Medkit','Trauma kit','Surgery kit'],WT=[0,[60,30,9,1,0],[22,38,26,12,2],[4,16,32,32,16],[0,6,24,38,32]];
@@ -451,19 +451,38 @@ function nbTick(dt,al){
  else if(st==='spit'){z.fz=5;if(tg)turn(toT,4);if(NB.t<=0){NB.st='walk';z.cd=1.6}}
 }
 /* HOLLOW STAG (kd 19, nb:2, mk:1): forest boss. A deer-skull mask lies at MK (one entry in zs, always). z.fz tells the client the pose:
-   20 mask on ground, 21 eyes glow (2.4 s), 22 mask rises (2.6 s), 23 body forms (0.9 s, immune), 24 walk, 25 charge wind-up, 26 charging, 27 dying, 29 slam wind-up, 30 calling bone minions (kd 20, flags ln+bm, skin = id%25 on the client).
+   20 mask on ground, 21 eyes glow (2.4 s), 22 mask rises (2.6 s), 23 body forms (0.9 s, immune), 24 walk, 25 charge wind-up, 26 charging, 27 dying, 29 slam wind-up, 30 calling bone minions (kd 20, flags ln+bm, skin = id%25 on the client), 31 club sweep wind-up, 32 sweep, 33 smash wind-up, 34 smash, 35 bone rain. He smashes walls/buildings as he walks (mkBreak), trees never stop him.
    Touch the mask ('mask' message) -> glow -> rise -> boss wears the mask. Leash 900 px around MK, leaves after 20 s with nobody near (mask is back at once).
    Death: drops the Bone Club ({k:'w',s:6,i:25}) + large heal, then the mask is gone for 120 s. */
-const MB={st:'idle',t:0,z:null,cdUntil:0,lt:0,away:0,cc:0,tg:null,dir:0,hit:null};
+const MB={st:'idle',t:0,z:null,cdUntil:0,lt:0,away:0,cc:0,cc2:0,tg:null,dir:0,hit:null,bz:[],rd:0,last:''};
 function mkMake(){MB.z={id:zid++,x:MK.x,y:MK.y,hp:1e6,mh:1e6,sp:0,dm:0,sd:0,kd:19,rs:.1,fz:20,sc:1,cd:0,a:0,ag:0,wt:0,wa:0,lost:0,lx:0,ly:0,lt:0,los:null,hit:0,pt:0,dir:true,nb:2,mk:1};zs.push(MB.z);MB.st='idle';MB.tg=null}
 function mkReset(){mkKillMin();if(MB.z){const i=zs.indexOf(MB.z);if(i>=0)zs.splice(i,1)}mkMake()}
 function mkHurt(z,d,o){if(z.dead||z.fz<24||z.fz===27)return;tagG(z,o);z.hp-=d;z.hit=.1;if(z.hp<=0){z.dead=1;payAll(z,GMSK);if(o&&o.k!==undefined)o.k++}}
 function mkMin(){let n=0;for(const q of zs)if(q.bm)n++;return n}
-function mkKillMin(){for(let i=zs.length-1;i>=0;i--)if(zs[i].bm){DIED.push(zs[i].id);zs.splice(i,1)}}
+function mkKillMin(){MB.bz.length=0;for(let i=zs.length-1;i>=0;i--)if(zs[i].bm){DIED.push(zs[i].id);zs.splice(i,1)}}
 function mkCall(z){for(const sd of[-1,0,1]){let x=z.x,y=z.y;for(const r of[110,80,140,50]){const cx=z.x+Math.cos(z.a+sd*Math.PI*.6+(sd?0:Math.PI))*r,cy=z.y+Math.sin(z.a+sd*Math.PI*.6+(sd?0:Math.PI))*r;if(!inWall(cx,cy,16)){x=cx;y=cy;break}}
  zs.push({id:zid++,x,y,hp:170,mh:170,sp:135,dm:16,sd:0,kd:20,rs:.9,fz:0,sc:0,cd:0,a:z.a,ag:1,wt:0,wa:0,lost:0,lx:0,ly:0,lt:0,los:null,hit:0,pt:0,dir:true,ln:1,bm:1});evs.push([Math.round(x),Math.round(y),60])}}
-function mkMove(z,a,v){const x=z.x+Math.cos(a)*v,y=z.y+Math.sin(a)*v;if(inWall(x,y,40)||x<60||y<60||x>WS-60||y>WS-60||Math.hypot(x-MK.x,y-MK.y)>900)return false;z.x=x;z.y=y;return true}
+/* the Stag smashes through buildings and walls (same break + respawn rules as explosions); trees (tk) never stop him */
+function mkBreak(x,y,R){const seen=new Set(),gone=[];
+ for(let gx=Math.floor((x-R-24)/128);gx<=Math.floor((x+R+24)/128);gx++)for(let gy=Math.floor((y-R-24)/128);gy<=Math.floor((y+R+24)/128);gy++)for(const q of GRID.get(GK(gx,gy))||NONE){if(seen.has(q))continue;seen.add(q);if(q.tk||q.id===undefined)continue;
+  const nx=Math.max(q.x,Math.min(x,q.x+q.w)),ny=Math.max(q.y,Math.min(y,q.y+q.h));if(Math.hypot(nx-x,ny-y)<R)gone.push(q)}
+ if(!gone.length)return;const now=Date.now();for(const q of gone){wallSet(q,false);DW.set(q.id,now)}for(const q of gone)reblk(q);FC.clear();bcast({t:'wl',d:gone.map(q=>q.id)})}
+function mkMove(z,a,v){const x=z.x+Math.cos(a)*v,y=z.y+Math.sin(a)*v;if(x<60||y<60||x>WS-60||y>WS-60||Math.hypot(x-MK.x,y-MK.y)>900)return false;mkBreak(x,y,58);z.x=x;z.y=y;return true}
+const mkCone=(z,o,R,ar)=>{const dx=o.x-z.x,dy=o.y-z.y;if(Math.hypot(dx,dy)>R)return false;const a=Math.atan2(dy,dx);return Math.abs(Math.atan2(Math.sin(a-z.a),Math.cos(a-z.a)))<ar};
+/* club sweep: wide arc in front, reach 310 px, 55 dmg + knockback, shoves zombies, breaks walls in the arc */
+function mkSweep(z,al){const R=310,ar=1.4;for(const o of al)if(o.alive&&mkCone(z,o,R+14,ar))nbHit(o,55,z,420);
+ for(const q of zs)if(!q.bm&&!q.nb&&mkCone(z,q,R,ar))nbShove(q,z,140,30);
+ for(const r of[90,170,250,320])for(const s of[-1,-.5,0,.5,1]){const a=z.a+s*ar;mkBreak(z.x+Math.cos(a)*r,z.y+Math.sin(a)*r,70)}}
+/* overhead smash: lands 260 px ahead, radius 170, 70 dmg + big knockback, breaks walls there */
+function mkSmash(z,al){const x=z.x+Math.cos(z.a)*260,y=z.y+Math.sin(z.a)*260,f={x,y};
+ for(const o of al)if(o.alive&&Math.hypot(o.x-x,o.y-y)<170)nbHit(o,70,f,520);
+ for(const q of zs)if(!q.bm&&!q.nb&&Math.hypot(q.x-x,q.y-y)<170)nbShove(q,f,150,40);
+ mkBreak(x,y,170);evs.push([Math.round(x),Math.round(y),170,2])}
+/* bone rain: 6 danger circles (r 75, 1.5 s fuse, 32 dmg), one on the target and five around it */
+function mkRain(z,tg){const add=(x,y)=>{if(MB.bz.length<30)MB.bz.push({x,y,r:75,t:1.5,m:1.5})};add(tg.x,tg.y);
+ for(let i=0;i<5;i++){const a=Math.random()*TAU,r=90+Math.random()*210;add(Math.max(80,Math.min(WS-80,tg.x+Math.cos(a)*r)),Math.max(80,Math.min(WS-80,tg.y+Math.sin(a)*r)))}}
 function mkTick(dt,al){const z=MB.z;
+ for(let i=MB.bz.length-1;i>=0;i--){const q=MB.bz[i];q.t-=dt;if(q.t<=0){for(const o of al)if(o.alive&&Math.hypot(o.x-q.x,o.y-q.y)<q.r+8)nbHit(o,32,q,0);evs.push([Math.round(q.x),Math.round(q.y),60]);MB.bz.splice(i,1)}}
  if(MB.st==='cool'){if(Date.now()>=MB.cdUntil)mkMake();return}
  if(!z||MB.st==='idle')return;
  if(MB.st==='glow'){if((MB.t-=dt)<=0){MB.st='rise';MB.t=2.6;z.fz=22}return}
@@ -473,7 +492,7 @@ function mkTick(dt,al){const z=MB.z;
   for(let k=0;k<6;k++)evs.push([Math.round(z.x+(Math.random()-.5)*150),Math.round(z.y+(Math.random()-.5)*150),k?110:240]);
   GI.push({id:gid++,x:Math.round(z.x),y:Math.round(z.y),k:'w',s:6,i:25,n:1,ttl:600,hold:0},{id:gid++,x:Math.round(z.x+34),y:Math.round(z.y+30),k:'h',s:5,i:0,n:1,ttl:600,hold:0});
   MB.z=null;MB.st='cool';MB.cdUntil=Date.now()+120000;return}
- z.hit-=dt;z.cd-=dt;MB.t-=dt;MB.cc-=dt;
+ z.hit-=dt;z.cd-=dt;MB.t-=dt;MB.cc-=dt;MB.cc2-=dt;
  MB.lt-=dt;if(MB.lt<=0){MB.lt=.3;let b=null,bd=1e9;for(const o of al){if(!o.alive||o.inv>Date.now())continue;const d=Math.hypot(o.x-z.x,o.y-z.y);if(d<bd){bd=d;b=o}}MB.tg=b&&bd<1500?b:null}
  const tg=MB.tg&&MB.tg.alive?MB.tg:null;
  if(!tg){MB.away+=dt;if(MB.away>20){mkReset();return}}else MB.away=0;
@@ -481,13 +500,19 @@ function mkTick(dt,al){const z=MB.z;
  const turn=(a,r)=>{let df=Math.atan2(Math.sin(a-z.a),Math.cos(a-z.a));z.a+=Math.max(-r*dt,Math.min(r*dt,df))};
  if(st!=='cdash'&&MB.cc<=0)for(const o of al)if(o.alive&&Math.hypot(o.x-z.x,o.y-z.y)<14*z.rs+16){MB.cc=.9;nbHit(o,34,z,300);break}
  if(st==='walk'){z.fz=24;
-  if(tg){turn(toT,6);if(d>90){let ma=toT;if(!los(z.x,z.y,tg.x,tg.y)){const q=stepDir(z,tg.x,tg.y);if(q)ma=Math.atan2(q[1],q[0])}mkMove(z,ma,z.sp*dt)}
-   if(z.cd<=0){const op=[],lo=d<800&&los(z.x,z.y,tg.x,tg.y);if(d<260)op.push('swind','swind');if(d>180&&d<720&&lo)op.push('cwind','cwind');if(d<900&&mkMin()<4)op.push('call','call');
-    if(op.length){const c=op[Math.random()*op.length|0];MB.st=c;MB.t=c==='cwind'?.85:c==='call'?1:.9}}}}
+  if(tg){turn(toT,6);if(d>90)mkMove(z,toT,z.sp*dt);
+   if(z.cd<=0){const op=[],lo=d<800&&los(z.x,z.y,tg.x,tg.y);if(d<260)op.push('swind');if(d<330)op.push('sweep','sweep');if(d<430)op.push('smash');if(d>180&&d<720&&lo)op.push('cwind','cwind');if(d<900)op.push('rain');if(d<900&&MB.cc2<=0&&mkMin()===0)op.push('call');
+    const o2=op.filter(c=>c!==MB.last),pk=o2.length?o2:op;
+    if(pk.length){const c=pk[Math.random()*pk.length|0];MB.last=c;MB.st=c;MB.rd=0;MB.t={cwind:.85,call:1,sweep:.8,smash:1,rain:.9}[c]||.9}}}}
  else if(st==='cwind'){z.fz=25;if(tg)turn(toT,2.6);if(MB.t<=0){MB.dir=z.a;MB.t=.6;MB.hit=new Set();MB.st='cdash'}}
  else if(st==='cdash'){z.fz=26;const ok=mkMove(z,MB.dir,720*dt);for(const o of al)if(o.alive&&!MB.hit.has(o.id)&&Math.hypot(o.x-z.x,o.y-z.y)<14*z.rs+14){MB.hit.add(o.id);nbHit(o,60,z,420)}
   if(!ok||MB.t<=0){MB.st='walk';z.cd=2}}
- else if(st==='call'){z.fz=30;if(tg)turn(toT,3);if(MB.t<=0){mkCall(z);MB.st='walk';z.cd=1.8}}
+ else if(st==='call'){z.fz=30;if(tg)turn(toT,3);if(MB.t<=0){mkCall(z);MB.cc2=16;MB.st='walk';z.cd=1.8}}
+ else if(st==='sweep'){z.fz=31;if(tg)turn(toT,3);if(MB.t<=0){mkSweep(z,al);MB.st='sweeping';MB.t=.5}}
+ else if(st==='sweeping'){z.fz=32;if(MB.t<=0){MB.st='walk';z.cd=1.4}}
+ else if(st==='smash'){z.fz=33;if(tg&&MB.t>.35)turn(toT,3);if(MB.t<=0){mkSmash(z,al);MB.st='smashing';MB.t=.55}}
+ else if(st==='smashing'){z.fz=34;if(MB.t<=0){MB.st='walk';z.cd=1.6}}
+ else if(st==='rain'){z.fz=35;if(tg)turn(toT,3);if(!MB.rd){MB.rd=1;mkRain(z,tg||z)}if(MB.t<=0){MB.rd=0;MB.st='walk';z.cd=1.8}}
  else if(st==='swind'){z.fz=29;if(tg)turn(toT,3);if(MB.t<=0){for(const o of al)if(o.alive&&Math.hypot(o.x-z.x,o.y-z.y)<210)nbHit(o,50,z,460);for(const q of zs)if(Math.hypot(q.x-z.x,q.y-z.y)<210)nbShove(q,z,140,30);evs.push([Math.round(z.x),Math.round(z.y),210,2]);MB.st='walk';z.cd=1.8}}}
 mkMake();
 function tick(){const dt=.05,al=[...P.values()].filter(o=>o.alive);bikeTick();
@@ -544,7 +569,7 @@ function bmBurst(b,sx,sy){const w=b.bm,x=b.x-sx,y=b.y-sy;for(let k=0;k<w.bn;k++)
   const ex=evs.filter(e=>Math.abs(e[0]-o.x)<1300&&Math.abs(e[1]-o.y)<1300);
   const ng=[];for(const g of nades)if(Math.abs(g.x-o.x)<850&&Math.abs(g.y-o.y)<850)ng.push([g.id,Math.round(g.x),Math.round(g.y),g.tl>0?0:1,Math.max(0,Math.round(g.fz*10)),g.cid,g.oid===o.id?1:0,g.ty||0,Math.round((g.ta||0)*100),g.sc|0]);
   const wh=[];if(o.alive)for(const w of MW)if(w.hole.a>0&&Math.abs(w.hole.x-o.x)<850&&Math.abs(w.hole.y-o.y)<850)wh.push([w.id,Math.round(w.hole.x),Math.round(w.hole.y),w.hole.r,+w.hole.a.toFixed(2)]);
-  send(o,{t:'s',mt:TOMBS.filter(t=>t.owner===o.id).map(t=>[Math.round(t.x),Math.round(t.y)]),tb:TOMBS.filter(t=>Math.abs(t.x-o.x)<900&&Math.abs(t.y-o.y)<900).map(t=>[t.id,Math.round(t.x),Math.round(t.y),Math.max(0,Math.ceil(t.hp)),t.name]),hm:HT.filter(h=>h.z&&!h.z.dead&&h.z.hp>0).map(h=>[Math.round(h.z.x),Math.round(h.z.y)]),dz:nbDZ(o),nb:NB.st==='idle'?0:1,dd:DIED,wh,i:o.id,me:{hp:Math.ceil(o.hp),k:o.k,g:o.g||0},p:pl,z,gi,c:cs,sp,ex,ng,bk:BKS(o),ad:Math.max(0,Math.ceil((W.cdUntil-Date.now())/1000)),bt:bt,bs:W.st==='idle'?0:[W.st==='sum'?1:2,Math.round(W.hp),W.mh,Math.round(W.hole.x),Math.round(W.hole.y),W.hole.r,+W.hole.a.toFixed(2)]})}evs.length=0;DIED.length=0}
+  send(o,{t:'s',mt:TOMBS.filter(t=>t.owner===o.id).map(t=>[Math.round(t.x),Math.round(t.y)]),tb:TOMBS.filter(t=>Math.abs(t.x-o.x)<900&&Math.abs(t.y-o.y)<900).map(t=>[t.id,Math.round(t.x),Math.round(t.y),Math.max(0,Math.ceil(t.hp)),t.name]),hm:HT.filter(h=>h.z&&!h.z.dead&&h.z.hp>0).map(h=>[Math.round(h.z.x),Math.round(h.z.y)]),dz:nbDZ(o).concat(MB.bz.filter(q=>Math.abs(q.x-o.x)<900&&Math.abs(q.y-o.y)<900).map(q=>[Math.round(q.x),Math.round(q.y),q.r,Math.round(q.t/q.m*100),1])),nb:NB.st==='idle'?0:1,dd:DIED,wh,i:o.id,me:{hp:Math.ceil(o.hp),k:o.k,g:o.g||0},p:pl,z,gi,c:cs,sp,ex,ng,bk:BKS(o),ad:Math.max(0,Math.ceil((W.cdUntil-Date.now())/1000)),bt:bt,bs:W.st==='idle'?0:[W.st==='sum'?1:2,Math.round(W.hp),W.mh,Math.round(W.hole.x),Math.round(W.hole.y),W.hole.r,+W.hole.a.toFixed(2)]})}evs.length=0;DIED.length=0}
 
 
 let WD=0,wdc=0,WBK=null;
