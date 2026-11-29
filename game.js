@@ -61,7 +61,7 @@ function drawNades(){const t=performance.now()/1000;for(const g of locN.concat(n
  if(sit){ctx.strokeStyle='rgba(255,70,40,'+(.18+(1-fz)*.45)+')';ctx.lineWidth=2;ctx.beginPath();ctx.arc(g.x,g.y,125,0,TAU);ctx.stroke()}
  circ(g.x,g.y,6,sit&&fz<.5&&Math.sin(t*30)>0?'#ff5a3a':'#4a6b34',2);ctx.fillStyle='#c9c9c9';ctx.fillRect(g.x-1.5,g.y-9,3,4)}}
 function predictHit(z,d){const n=performance.now();if(!z.pt||n-z.pt>700)z.php=z.hp;z.pt=n;z.php-=d;z.hp=Math.max(1,Math.min(z.hp,z.php));z.hl=.1;
- if(z.php<=0&&!z.pkd&&(z.kd<7||z.kd===8||z.kd>=16)&&z.kd!==4){z.pkd=n;dying.push({t:0,q:Object.assign({},z,{hit:0,hl:0,fz:0,hp:z.mh})})}}
+ if(z.php<=0&&!z.pkd&&(z.kd<7||z.kd===8||z.kd>=16)&&z.kd!==4&&z.kd!==19&&z.kd!==21){z.pkd=n;dying.push({t:0,q:Object.assign({},z,{hit:0,hl:0,fz:0,hp:z.mh})})}}
 let sps=[],smap={},splashes=[],exps=[],debr=[],rings=[],shake=0;const broken=new Set();
 function boom(x,y,R){const d=p?Math.hypot(x-p.x,y-p.y):9999;exps.push({x,y,t:0,l:.6,r:(R||125)/125});
  for(let i=0;i<18;i++){const a=Math.random()*TAU,v=120+Math.random()*280;debr.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,t:0,l:.5+Math.random()*.6,s:2+Math.random()*4})}

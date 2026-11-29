@@ -182,6 +182,9 @@ const KS=(()=>{for(let y=3000;y>=2500;y-=50)for(let x=240;x<=900;x+=50)if(!bl.so
 for(let i=trees.length-1;i>=0;i--)if(Math.hypot(trees[i][0]-KS.x,trees[i][1]-KS.y)<110)trees.splice(i,1);
 const MK=(()=>{for(let y=5900;y>=5300;y-=50)for(let x=300;x<=1100;x+=50)if(!bl.some(b=>x>b.x-200&&x<b.x+b.w+200&&y>b.y-200&&y<b.y+b.h+200))return{x,y};return{x:500,y:5800}})();
 for(let i=trees.length-1;i>=0;i--)if(Math.hypot(trees[i][0]-MK.x,trees[i][1]-MK.y)<150)trees.splice(i,1);
+/* Yeti King lair: open snowfield in region 4, every point of the fight area is within ~670 px walk of a roof (shared code, keep identical in both files) */
+const YK={x:5100,y:5200};
+for(let i=trees.length-1;i>=0;i--)if(Math.hypot(trees[i][0]-YK.x,trees[i][1]-YK.y)<170)trees.splice(i,1);
 const BG=new Map();for(const t of trees){const k=(t[0]>>7)*100+(t[1]>>7);let a=BG.get(k);if(!a){a=[];BG.set(k,a)}a.push(t)}
 const bushBlock=(x1,y1,x2,y2)=>{const d=Math.hypot(x2-x1,y2-y1),n=Math.ceil(d/12);for(let i=1;i<n;i++){const x=x1+(x2-x1)*i/n,y=y1+(y2-y1)*i/n,gx=x>>7,gy=y>>7;for(let a=gx-1;a<=gx+1;a++)for(let b=gy-1;b<=gy+1;b++){const l=BG.get(a*100+b);if(!l)continue;for(const t of l){const dx=x-t[0],dy=y-t[1],r=t[2]*.85;if(dx*dx+dy*dy<r*r&&Math.hypot(x1-t[0],y1-t[1])>t[2]&&Math.hypot(x2-t[0],y2-t[1])>t[2])return true}}}return false};
 const TK=[];{const RT=rng(13);for(let i=0;i<1400&&TK.length<260;i++){const x=70+RT()*(WS/2-140),y=WS/2+70+RT()*(WS/2-140);if(bl.some(b=>x>b.x-45&&x<b.x+b.w+45&&y>b.y-45&&y<b.y+b.h+45))continue;if(TK.some(t=>Math.hypot(t.cx-x,t.cy-y)<60))continue;TK.push({x:x-12,y:y-12,w:24,h:24,tk:1,cx:x,cy:y})}}
@@ -299,16 +302,16 @@ function tombHurt(t,d,by){if(Date.now()-t.born<1000||t.hp<=0)return;t.hp-=d;if(t
 function tombBoom(x,y,R,by){for(const t of TOMBS.slice()){const d=Math.hypot(t.x-x,t.y-y);if(d<R&&(d<45||los(x,y,t.x,t.y)))tombHurt(t,60,by)}}
 /* gold (G). By zombie kind kd: brute 2, sandworm 3 (11/12), bush 3 (7/8), hunter 4 (13), yeti 4 (17), all others 1.
    Bosses: every player who damaged one gets the full reward. Only real players earn (o.ws). */
-const GKD={2:2,7:3,8:3,11:3,12:3,13:4,17:4},GNUR=75,GWORM=100,GMSK=60;
+const GKD={2:2,7:3,8:3,11:3,12:3,13:4,17:4},GNUR=75,GWORM=100,GMSK=60,GYK=150;
 const pay=(o,n)=>{if(o&&o.ws)o.g=(o.g||0)+n};
 const tagG=(t,o)=>{if(o&&o.ws)(t.who||(t.who=new Set())).add(o)};
 const payAll=(t,n)=>{if(t.who)for(const o of t.who)pay(o,n);t.who=null};
-function hurt(z,d,o){if(z.nb){if(z.mk)mkHurt(z,d,o);else nbHurt(z,d,o);return}if(z.bs){wormHurt(z,d,o);return}if(z.mw){mwHurt(z,d,o);return}z.hp-=d;z.hit=.1;z.ag=1;if(z.kd===7)z.wk=1;z.lost=0;z.lx=o.x;z.ly=o.y;if(z.hp<=0&&!z.dead){z.dead=1;o.k++;pay(o,GKD[z.kd]||1)}}
+function hurt(z,d,o){if(z.nb){if(z.yk)kyHurt(z,d,o);else if(z.mk)mkHurt(z,d,o);else nbHurt(z,d,o);return}if(z.bs){wormHurt(z,d,o);return}if(z.mw){mwHurt(z,d,o);return}z.hp-=d;z.hit=.1;z.ag=1;if(z.kd===7)z.wk=1;z.lost=0;z.lx=o.x;z.ly=o.y;if(z.hp<=0&&!z.dead){z.dead=1;o.k++;pay(o,GKD[z.kd]||1)}}
 const bcast=m=>{for(const o of P.values())if(o.u)send(o,m)};
 const EXR=125,EXW=100;
 function explode(z){const x=z.x,y=z.y;tombBoom(x,y,EXR);
  for(const o of P.values()){if(!o.alive)continue;const d=Math.hypot(o.x-x,o.y-y);if(d<EXR&&(d<45||los(x,y,o.x,o.y))){harm(o,Math.round(65*(1-.75*d/EXR)));if(o.hp<=0)die(o)}}
- WD=++wdc;for(const q of zs){if(q===z||q.dead)continue;const d=Math.hypot(q.x-x,q.y-y);if(d<EXR){if(q.mw){mwHurt(q,Math.round(70*(1-.6*d/EXR)),null);continue}if(q.mk)continue;q.hp-=Math.round(70*(1-.6*d/EXR));q.hit=.1;if(q.hp<=0)q.dead=1;else if(q.kd===4&&q.fz<=0)q.fz=.4}}WD=0;
+ WD=++wdc;for(const q of zs){if(q===z||q.dead)continue;const d=Math.hypot(q.x-x,q.y-y);if(d<EXR){if(q.mw){mwHurt(q,Math.round(70*(1-.6*d/EXR)),null);continue}if(q.mk||q.yk)continue;q.hp-=Math.round(70*(1-.6*d/EXR));q.hit=.1;if(q.hp<=0)q.dead=1;else if(q.kd===4&&q.fz<=0)q.fz=.4}}WD=0;
  const seen=new Set(),gone=[];
  for(let gx=Math.floor((x-EXW-24)/128);gx<=Math.floor((x+EXW+24)/128);gx++)for(let gy=Math.floor((y-EXW-24)/128);gy<=Math.floor((y+EXW+24)/128);gy++)for(const q of GRID.get(GK(gx,gy))||NONE){if(seen.has(q))continue;seen.add(q);if(q.tk)continue;
   const nx=Math.max(q.x,Math.min(x,q.x+q.w)),ny=Math.max(q.y,Math.min(y,q.y+q.h));if(Math.hypot(nx-x,ny-y)<EXW)gone.push(q)}
@@ -472,7 +475,7 @@ function mkBreak(x,y,R){const seen=new Set(),gone=[];
  for(let gx=Math.floor((x-R-24)/128);gx<=Math.floor((x+R+24)/128);gx++)for(let gy=Math.floor((y-R-24)/128);gy<=Math.floor((y+R+24)/128);gy++)for(const q of GRID.get(GK(gx,gy))||NONE){if(seen.has(q))continue;seen.add(q);if(q.tk||q.id===undefined)continue;
   const nx=Math.max(q.x,Math.min(x,q.x+q.w)),ny=Math.max(q.y,Math.min(y,q.y+q.h));if(Math.hypot(nx-x,ny-y)<R)gone.push(q)}
  if(!gone.length)return;const now=Date.now();for(const q of gone){wallSet(q,false);DW.set(q.id,now)}for(const q of gone)reblk(q);FC.clear();bcast({t:'wl',d:gone.map(q=>q.id)})}
-function mkMove(z,a,v){const x=z.x+Math.cos(a)*v,y=z.y+Math.sin(a)*v;if(x<60||y<60||x>WS-60||y>WS-60||Math.hypot(x-MK.x,y-MK.y)>900)return false;mkBreak(x,y,58);z.x=x;z.y=y;return true}
+function mkMove(z,a,v){const x=z.x+Math.cos(a)*v,y=z.y+Math.sin(a)*v;if(x<60||y<60||x>WS-60||y>WS-60||Math.hypot(x-MK.x,y-MK.y)>900)return false;mkBreak(x,y,72);z.x=x;z.y=y;return true}
 const mkCone=(z,o,R,ar)=>{const dx=o.x-z.x,dy=o.y-z.y;if(Math.hypot(dx,dy)>R)return false;const a=Math.atan2(dy,dx);return Math.abs(Math.atan2(Math.sin(a-z.a),Math.cos(a-z.a)))<ar};
 /* club sweep: wide arc in front, reach 310 px, 55 dmg + knockback, shoves zombies, breaks walls in the arc */
 function mkSweep(z,al){const R=310,ar=1.4;for(const o of al)if(o.alive&&mkCone(z,o,R+14,ar))nbHit(o,55,z,420);
@@ -491,7 +494,7 @@ function mkTick(dt,al){const z=MB.z;
  if(MB.st==='cool'){if(Date.now()>=MB.cdUntil)mkMake();return}
  if(!z||MB.st==='idle')return;
  if(MB.st==='glow'){if((MB.t-=dt)<=0){MB.st='rise';MB.t=2.6;z.fz=22}return}
- if(MB.st==='rise'){if((MB.t-=dt)<=0){const n=Math.max(1,al.filter(o=>Math.hypot(o.x-MK.x,o.y-MK.y)<1100).length),hp=5500+650*(n-1);z.hp=z.mh=hp;z.rs=4;z.sp=126;z.fz=23;z.a=Math.PI/2;z.cd=1.2;MB.st='form';MB.t=.9;MB.cc=0;MB.away=0;MB.tg=null;MB.lt=0}return}
+ if(MB.st==='rise'){if((MB.t-=dt)<=0){const n=Math.max(1,al.filter(o=>Math.hypot(o.x-MK.x,o.y-MK.y)<1100).length),hp=5500+650*(n-1);z.hp=z.mh=hp;z.rs=5.2;z.sp=126;z.fz=23;z.a=Math.PI/2;z.cd=1.2;MB.st='form';MB.t=.9;MB.cc=0;MB.away=0;MB.tg=null;MB.lt=0}return}
  if(MB.st==='form'){if((MB.t-=dt)<=0){MB.st='walk';z.fz=24}return}
  if(z.dead){if(MB.st!=='dying'){MB.st='dying';MB.t=2.6;z.fz=27;z.ag=0;mkKillMin()}if((MB.t-=dt)>0)return;DIED.push(z.id);const i=zs.indexOf(z);if(i>=0)zs.splice(i,1);
   for(let k=0;k<6;k++)evs.push([Math.round(z.x+(Math.random()-.5)*150),Math.round(z.y+(Math.random()-.5)*150),k?110:240]);
@@ -505,7 +508,7 @@ function mkTick(dt,al){const z=MB.z;
  const turn=(a,r)=>{let df=Math.atan2(Math.sin(a-z.a),Math.cos(a-z.a));z.a+=Math.max(-r*dt,Math.min(r*dt,df))};
  if(st!=='cdash'&&MB.cc<=0)for(const o of al)if(o.alive&&Math.hypot(o.x-z.x,o.y-z.y)<14*z.rs+16){MB.cc=.9;nbHit(o,34,z,300);break}
  if(st==='walk'){z.fz=24;
-  if(tg){turn(toT,6);if(d>90)mkMove(z,toT,z.sp*dt);
+  if(tg){turn(toT,6);if(d>105)mkMove(z,toT,z.sp*dt);
    if(z.cd<=0){const op=[],lo=d<800&&los(z.x,z.y,tg.x,tg.y);if(d<260)op.push('swind');if(d<330)op.push('sweep','sweep');if(d<430)op.push('smash');if(d>180&&d<720&&lo)op.push('cwind','cwind');if(d<900)op.push('rain');if(d<900&&MB.cc2<=0&&mkMin()===0)op.push('call');
     const o2=op.filter(c=>c!==MB.last),pk=o2.length?o2:op;
     if(pk.length){const c=pk[Math.random()*pk.length|0];MB.last=c;MB.st=c;MB.rd=0;MB.t={cwind:.85,call:1,sweep:.8,smash:1,rain:.9}[c]||.9}}}}
@@ -520,6 +523,67 @@ function mkTick(dt,al){const z=MB.z;
  else if(st==='rain'){z.fz=35;if(tg)turn(toT,3);if(!MB.rd){MB.rd=1;mkRain(z,tg||z)}if(MB.t<=0){MB.rd=0;MB.st='walk';z.cd=1.8}}
  else if(st==='swind'){z.fz=29;if(tg)turn(toT,3);if(MB.t<=0){for(const o of al)if(o.alive&&Math.hypot(o.x-z.x,o.y-z.y)<210)nbHit(o,50,z,460);for(const q of zs)if(Math.hypot(q.x-z.x,q.y-z.y)<210)nbShove(q,z,140,30);evs.push([Math.round(z.x),Math.round(z.y),210,2]);MB.st='walk';z.cd=1.8}}}
 mkMake();
+/* YETI KING (kd 21, nb:3, yk:1): snow boss, the late-game one. He sleeps at YK. Come within 270 px or damage him to wake him.
+   HP 9000 + 1000 per extra player within 1200 px. Leash 900 px; 20 s with nobody left = back to sleep at full HP. z.fz pose:
+   40 asleep, 41 waking (immune), 42 walk, 43 smash wind-up, 44 smash, 45 snowball held up, 46 snowball thrown, 47 roll wind-up, 48 rolling, 49 blizzard warning, 50 blizzard, 51 dying.
+   Extra 'dz' entries: type 3 = blizzard [x,y,secondsLeft*10,phase 0 warning/1 storm], type 4 = giant snowball [x,y,r,0,4,vx,vy]. */
+const KB={st:'sleep',t:0,z:null,cdUntil:0,lt:0,away:0,cc:0,tg:null,dir:0,hit:null,balls:[],n:0,bt:0,tick:0,last:'',rc:0};
+const KZONE=1150,KWARN=6,KSTORM=5,KSMASH=250;
+function kyMake(){KB.z={id:zid++,x:YK.x,y:YK.y,hp:9000,mh:9000,sp:142,dm:0,sd:0,kd:21,rs:5.5,fz:40,sc:1,cd:0,a:Math.PI/2,ag:0,wt:0,wa:0,lost:0,lx:0,ly:0,lt:0,los:null,hit:0,pt:0,dir:true,nb:3,yk:1};zs.push(KB.z);KB.st='sleep';KB.tg=null;KB.balls.length=0}
+function kyReset(){if(KB.z){const i=zs.indexOf(KB.z);if(i>=0)zs.splice(i,1)}kyMake()}
+function kyWake(){const z=KB.z;if(!z||KB.st!=='sleep')return;const n=Math.max(1,[...P.values()].filter(o=>o.alive&&Math.hypot(o.x-YK.x,o.y-YK.y)<1200).length);z.hp=z.mh=9000+1000*(n-1);KB.st='wake';KB.t=2;z.fz=41;z.ag=1;KB.away=0;KB.lt=0;KB.cc=0;KB.rc=0;KB.bt=18;KB.last=''}
+function kyHurt(z,d,o){if(z.dead||KB.st==='dying')return;if(KB.st==='sleep'){kyWake();return}if(KB.st==='wake')return;tagG(z,o);z.hp-=d;z.hit=.1;if(z.hp<=0){z.dead=1;payAll(z,GYK);if(o&&o.k!==undefined)o.k++}}
+function kyMove(z,a,v){const x=z.x+Math.cos(a)*v,y=z.y+Math.sin(a)*v;if(x<90||y<90||x>WS-90||y>WS-90||Math.hypot(x-YK.x,y-YK.y)>900)return false;mkBreak(x,y,82);z.x=x;z.y=y;return true}
+const kyRoofed=o=>inShop(o.x,o.y)||bl.some(b=>o.x>=b.x&&o.x<=b.x+b.w&&o.y>=b.y&&o.y<=b.y+b.h&&inside(o,b));
+/* ground smash all around him */
+function kySmash(z,al){for(const o of al)if(o.alive&&Math.hypot(o.x-z.x,o.y-z.y)<KSMASH+10)nbHit(o,65,z,540);
+ for(const q of zs)if(!q.nb&&Math.hypot(q.x-z.x,q.y-z.y)<KSMASH)nbShove(q,z,160,60);
+ mkBreak(z.x,z.y,KSMASH-40);evs.push([Math.round(z.x),Math.round(z.y),KSMASH,2]);for(let i=0;i<6;i++){const a=i/6*TAU;evs.push([Math.round(z.x+Math.cos(a)*150),Math.round(z.y+Math.sin(a)*150),70,1])}}
+/* one giant snowball: straight line (no homing), shatters on walls, so it can be side-stepped or blocked by cover */
+function kyThrow(z,o){const a=o?Math.atan2(o.y-z.y,o.x-z.x):z.a;z.a=a;KB.balls.push({x:z.x+Math.cos(a)*70,y:z.y+Math.sin(a)*70,vx:Math.cos(a)*390,vy:Math.sin(a)*390,r:36,l:2.2})}
+function kyBalls(dt,al){for(let i=KB.balls.length-1;i>=0;i--){const q=KB.balls[i];let dead=false;for(let k=0;k<4&&!dead;k++){q.x+=q.vx*dt/4;q.y+=q.vy*dt/4;if(inWall(q.x,q.y,10)){dead=true;break}for(const o of al)if(o.alive&&Math.hypot(o.x-q.x,o.y-q.y)<q.r+10){nbHit(o,40,{x:q.x-q.vx*.1,y:q.y-q.vy*.1},420);dead=true;break}}
+  q.l-=dt;if(dead||q.l<=0){evs.push([Math.round(q.x),Math.round(q.y),55,1]);KB.balls.splice(i,1)}}}
+function kyDZ(o){const r=KB.balls.filter(q=>Math.abs(q.x-o.x)<900&&Math.abs(q.y-o.y)<900).map(q=>[Math.round(q.x),Math.round(q.y),q.r,0,4,Math.round(q.vx),Math.round(q.vy)]);
+ if((KB.st==='bwarn'||KB.st==='bstorm')&&Math.hypot(o.x-YK.x,o.y-YK.y)<KZONE)r.push([Math.round(o.x),Math.round(o.y),Math.max(0,Math.round(KB.t*10)),KB.st==='bstorm'?1:0,3]);return r}
+function kyTick(dt,al){const z=KB.z;kyBalls(dt,al);
+ if(KB.st==='cool'){if(Date.now()>=KB.cdUntil)kyMake();return}
+ if(!z)return;
+ if(KB.st==='sleep'){z.hit-=dt;if(al.some(o=>!(o.inv>Date.now())&&Math.hypot(o.x-z.x,o.y-z.y)<270))kyWake();return}
+ if(z.dead){if(KB.st!=='dying'){KB.st='dying';KB.t=2.8;z.fz=51;z.ag=0;KB.balls.length=0}if((KB.t-=dt)>0)return;DIED.push(z.id);const i=zs.indexOf(z);if(i>=0)zs.splice(i,1);
+  for(let k=0;k<8;k++)evs.push([Math.round(z.x+(Math.random()-.5)*200),Math.round(z.y+(Math.random()-.5)*200),k%2?120:260,k%2?0:1]);
+  const gun=()=>({k:'w',s:5,i:WBS[5][Math.random()*WBS[5].length|0]});
+  [gun(),gun(),{k:'a',s:5,i:0},{k:'f',s:5,i:0},{k:'h',s:5,i:0},{k:'p',s:5,i:7}].forEach((it,k)=>{const a=k/6*TAU;let x=z.x+Math.cos(a)*55,y=z.y+Math.sin(a)*55;if(inWall(x,y,12)){x=z.x;y=z.y}GI.push({id:gid++,x:Math.round(x),y:Math.round(y),k:it.k,s:it.s,i:it.i,n:1,ttl:600,hold:0})});
+  KB.z=null;KB.st='cool';KB.cdUntil=Date.now()+180000;return}
+ z.hit-=dt;z.cd-=dt;KB.t-=dt;KB.cc-=dt;KB.rc-=dt;
+ if(KB.st==='wake'){if(KB.t<=0){KB.st='walk';z.fz=42;z.cd=1}return}
+ KB.lt-=dt;if(KB.lt<=0){KB.lt=.3;let b=null,bd=1e9;for(const o of al){if(!o.alive||o.inv>Date.now()||inShop(o.x,o.y)||Math.hypot(o.x-YK.x,o.y-YK.y)>KZONE)continue;const d=Math.hypot(o.x-z.x,o.y-z.y);if(d<bd){bd=d;b=o}}KB.tg=b}
+ const tg=KB.tg&&KB.tg.alive?KB.tg:null;
+ if(!tg){KB.away+=dt;if(KB.away>20){kyReset();return}}else{KB.away=0;KB.bt-=dt}
+ const d=tg?Math.hypot(tg.x-z.x,tg.y-z.y):0,toT=tg?Math.atan2(tg.y-z.y,tg.x-z.x):z.a,st=KB.st;z.ag=tg?1:0;
+ const turn=(a,r)=>{const df=Math.atan2(Math.sin(a-z.a),Math.cos(a-z.a));z.a+=Math.max(-r*dt,Math.min(r*dt,df))};
+ const walk=cd=>{KB.st='walk';z.fz=42;z.cd=cd};
+ if((st==='walk'||st==='throw'||st==='thrown')&&KB.cc<=0)for(const o of al)if(o.alive&&Math.hypot(o.x-z.x,o.y-z.y)<14*z.rs+14){KB.cc=1;nbHit(o,30,z,340);break}
+ if(st==='walk'){z.fz=42;
+  if(!tg){const hd=Math.hypot(YK.x-z.x,YK.y-z.y);if(hd>40){z.a=Math.atan2(YK.y-z.y,YK.x-z.x);kyMove(z,z.a,z.sp*dt)}return}
+  turn(toT,4);if(d>110)kyMove(z,toT,z.sp*dt);
+  if(KB.bt<=0){KB.st='bwarn';KB.t=KWARN;z.fz=49;return}
+  if(z.cd<=0){let c=null;
+   if(d>520&&KB.rc<=0)c='rollw';
+   else{const op=[];if(d<KSMASH+20)op.push('smash','smash','smash');if(d>130&&d<760)op.push('throw','throw');if(d>330&&KB.rc<=0)op.push('rollw','rollw');const o2=op.filter(q=>q!==KB.last),pk=o2.length?o2:op;if(pk.length)c=pk[Math.random()*pk.length|0]}
+   if(c){KB.last=c;KB.st=c;KB.n=0;KB.t=c==='smash'?1.2:c==='throw'?.85:.8}}}
+ else if(st==='smash'){z.fz=43;if(KB.t<=0){kySmash(z,al);KB.st='smashing';KB.t=.7}}
+ else if(st==='smashing'){z.fz=44;if(KB.t<=0)walk(1.5)}
+ else if(st==='throw'){z.fz=45;if(tg&&KB.t>.18){if(!KB.aim||!KB.aim.alive)KB.aim=tg;turn(Math.atan2(KB.aim.y-z.y,KB.aim.x-z.x),5)}
+  if(KB.t<=0){const c=al.filter(o=>o.alive&&!(o.inv>Date.now())&&!inShop(o.x,o.y)&&Math.hypot(o.x-z.x,o.y-z.y)<800);const o=c.length?c[(Math.random()*c.length)|0]:tg;kyThrow(z,o);KB.aim=null;KB.n++;KB.st='thrown';KB.t=.25}}
+ else if(st==='thrown'){z.fz=46;if(KB.t<=0){if(KB.n<3){KB.st='throw';KB.t=.55}else walk(1.7)}}
+ else if(st==='rollw'){z.fz=47;if(tg&&KB.t>.25)turn(toT,4);if(KB.t<=0){KB.dir=z.a;KB.t=Math.max(.5,Math.min(1.35,(d+170)/680));KB.hit=new Set();KB.st='roll'}}
+ else if(st==='roll'){z.fz=48;let ok=true;for(let i=0;i<4&&ok;i++){ok=kyMove(z,KB.dir,680*dt/4);for(const o of al)if(o.alive&&!KB.hit.has(o.id)&&Math.hypot(o.x-z.x,o.y-z.y)<14*z.rs+12){KB.hit.add(o.id);nbHit(o,50,z,520)}}
+  for(const q of zs)if(!q.nb&&Math.hypot(q.x-z.x,q.y-z.y)<14*z.rs+10)nbShove(q,z,120,50);
+  if(!ok||KB.t<=0){KB.rc=5;evs.push([Math.round(z.x),Math.round(z.y),90,1]);walk(.9)}}
+ else if(st==='bwarn'){z.fz=49;if(KB.t<=0){KB.st='bstorm';KB.t=KSTORM;KB.tick=.5;z.fz=50}}
+ else if(st==='bstorm'){z.fz=50;if((KB.tick-=dt)<=0){KB.tick+=.5;for(const o of al)if(o.alive&&Math.hypot(o.x-YK.x,o.y-YK.y)<KZONE&&!kyRoofed(o))nbHit(o,10,o,0)}
+  if(KB.t<=0){KB.bt=32;walk(1.2)}}}
+kyMake();
 function tick(){const dt=.05,al=[...P.values()].filter(o=>o.alive);bikeTick();
  fbud=2;if(FC.size>50){const n=Date.now();for(const[k,f]of FC)if(n-f.t>1500)FC.delete(k)}
  if(DW.size&&(rst-=dt)<=0){rst=1;const now=Date.now(),r=[];for(const[id,t]of DW)if(now-t>240000){r.push(id);DW.delete(id);const q=walls[id];wallSet(q,true);reblk(q)}if(r.length){FC.clear();bcast({t:'wl',r})}}
@@ -537,7 +601,7 @@ function bmBurst(b,sx,sy){const w=b.bm,x=b.x-sx,y=b.y-sy;for(let k=0;k<w.bn;k++)
  for(let i=nades.length-1;i>=0;i--){const g=nades[i];if(g.tl>0){g.tl-=dt;const nx=g.x+g.vx*dt,ny=g.y+g.vy*dt;if(inWall(nx,ny,4))g.tl=0;else{g.x=nx;g.y=ny}}else if(g.ty===7){if(strikeTick(g,dt))nades.splice(i,1)}else if(g.ty>=2&&g.ty!==6){if(!g.on){g.on=1;g.ttl=g.ty===2?8:g.ty===3?10:g.ty===5?30:5;g.bt=0}g.ttl-=dt;g.fz=g.ttl;if(g.ty===5)turretTick(g,dt);if(g.ty===4){g.bt-=dt;if(g.bt<=0){g.bt=.25;const ow=P.get(g.oid)||{x:g.x,y:g.y,k:0};for(const q of zs)if(!q.dead&&Math.hypot(q.x-g.x,q.y-g.y)<70)hurt(q,7,ow)}}if(g.ttl<=0)nades.splice(i,1)}else if(g.ty===1){g.ttl-=dt;let hit=false;for(const q of zs)if(!q.dead&&Math.hypot(q.x-g.x,q.y-g.y)<22){hit=true;break}if(hit){mineBlast(g.x,g.y,P.get(g.oid)||{x:g.x,y:g.y,k:0});nades.splice(i,1)}else if(g.ttl<=0)nades.splice(i,1)}else{g.fz-=dt;if(g.fz<=0){(g.ty===6?freeze:blast)(g.x,g.y,P.get(g.oid)||{x:g.x,y:g.y,k:0});nades.splice(i,1)}}}
  SM=nades.filter(g=>g.ty===2&&g.on);LUS=nades.filter(g=>g.ty===3&&g.on);
  for(const t of TOMBS.slice())if((t.ttl-=dt)<=0)tombBreak(t);
- wormTick(dt);mwTick(dt);hunterTick(dt,al);nbTick(dt,al);mkTick(dt,al);spT+=dt;
+ wormTick(dt);mwTick(dt);hunterTick(dt,al);nbTick(dt,al);mkTick(dt,al);kyTick(dt,al);spT+=dt;
  if(spT>.5){spT=0;cleanup(al);
  if(W.st==='idle')for(const o of al){if(zs.length>=160)break;let n=0;for(const z of zs)if(!z.bs&&!z.mw&&!z.hn&&!z.nb&&Math.hypot(z.x-o.x,z.y-o.y)<850)n++;n+=mwNear(o.x,o.y,850);
   if(n<10+3*zoneAt(o.x,o.y)){const a=Math.random()*TAU,d=620+Math.random()*180,x=o.x+Math.cos(a)*d,y=o.y+Math.sin(a)*d;
@@ -570,12 +634,12 @@ function bmBurst(b,sx,sy){const w=b.bm,x=b.x-sx,y=b.y-sy;for(let k=0;k<w.bn;k++)
  for(const o of P.values()){if(!o.u)continue;const z=[],gi=[],cs=[];
   if(o.alive){for(const g of GI)if(Math.abs(g.x-o.x)<750&&Math.abs(g.y-o.y)<750)gi.push([g.id,Math.round(g.x),Math.round(g.y),kc(g.k),g.s,g.i||0,g.hold===o.id?1:0,Math.ceil(g.ttl),g.n||1]);
    for(const c of OPEN)if(Math.abs(c.x-o.x)<850&&Math.abs(c.y-o.y)<850)cs.push([c.id,1]);for(const c of RARE)if(Math.abs(c.x-o.x)<850&&Math.abs(c.y-o.y)<850)cs.push([c.id,2])}
-  if(o.alive)for(const q of zs)if(Math.abs(q.x-o.x)<850&&Math.abs(q.y-o.y)<850)z.push([q.id,Math.round(q.x),Math.round(q.y),Math.round(q.a*100),Math.round(q.hp),Math.round(q.mh),(q.kd===7&&q.wk?8:q.kd),Math.round(q.rs*10),q.ag?1:0,q.hit>0?1:0,Math.round(Math.max(0,q.fz||0)*10),q.frz>0?1:0]);
+  if(o.alive)for(const q of zs)if(Math.abs(q.x-o.x)<(q.yk?1500:850)&&Math.abs(q.y-o.y)<(q.yk?1500:850))z.push([q.id,Math.round(q.x),Math.round(q.y),Math.round(q.a*100),Math.round(q.hp),Math.round(q.mh),(q.kd===7&&q.wk?8:q.kd),Math.round(q.rs*10),q.ag?1:0,q.hit>0?1:0,Math.round(Math.max(0,q.fz||0)*10),q.frz>0?1:0]);
   const sp=[];for(const q of spits)if(Math.abs(q.x-o.x)<850&&Math.abs(q.y-o.y)<850)sp.push([q.id,Math.round(q.x),Math.round(q.y),q.pl?1:q.sn?2:0]);
   const ex=evs.filter(e=>Math.abs(e[0]-o.x)<1300&&Math.abs(e[1]-o.y)<1300);
   const ng=[];for(const g of nades)if(Math.abs(g.x-o.x)<850&&Math.abs(g.y-o.y)<850)ng.push([g.id,Math.round(g.x),Math.round(g.y),g.tl>0?0:1,Math.max(0,Math.round(g.fz*10)),g.cid,g.oid===o.id?1:0,g.ty||0,Math.round((g.ta||0)*100),g.sc|0]);
   const wh=[];if(o.alive)for(const w of MW)if(w.hole.a>0&&Math.abs(w.hole.x-o.x)<850&&Math.abs(w.hole.y-o.y)<850)wh.push([w.id,Math.round(w.hole.x),Math.round(w.hole.y),w.hole.r,+w.hole.a.toFixed(2)]);
-  send(o,{t:'s',mt:TOMBS.filter(t=>t.owner===o.id).map(t=>[Math.round(t.x),Math.round(t.y)]),tb:TOMBS.filter(t=>Math.abs(t.x-o.x)<900&&Math.abs(t.y-o.y)<900).map(t=>[t.id,Math.round(t.x),Math.round(t.y),Math.max(0,Math.ceil(t.hp)),t.name]),hm:HT.filter(h=>h.z&&!h.z.dead&&h.z.hp>0).map(h=>[Math.round(h.z.x),Math.round(h.z.y)]),dz:nbDZ(o).concat(MB.bz.filter(q=>Math.abs(q.x-o.x)<900&&Math.abs(q.y-o.y)<900).map(q=>[Math.round(q.x),Math.round(q.y),q.r,Math.round(q.t/q.m*100),1])),nb:NB.st==='idle'?0:1,dd:DIED,wh,i:o.id,me:{hp:Math.ceil(o.hp),k:o.k,g:o.g||0},p:pl,z,gi,c:cs,sp,ex,ng,bk:BKS(o),ad:Math.max(0,Math.ceil((W.cdUntil-Date.now())/1000)),bt:bt,bs:W.st==='idle'?0:[W.st==='sum'?1:2,Math.round(W.hp),W.mh,Math.round(W.hole.x),Math.round(W.hole.y),W.hole.r,+W.hole.a.toFixed(2)]})}evs.length=0;DIED.length=0}
+  send(o,{t:'s',mt:TOMBS.filter(t=>t.owner===o.id).map(t=>[Math.round(t.x),Math.round(t.y)]),tb:TOMBS.filter(t=>Math.abs(t.x-o.x)<900&&Math.abs(t.y-o.y)<900).map(t=>[t.id,Math.round(t.x),Math.round(t.y),Math.max(0,Math.ceil(t.hp)),t.name]),hm:HT.filter(h=>h.z&&!h.z.dead&&h.z.hp>0).map(h=>[Math.round(h.z.x),Math.round(h.z.y)]),dz:kyDZ(o).concat(nbDZ(o),MB.bz.filter(q=>Math.abs(q.x-o.x)<900&&Math.abs(q.y-o.y)<900).map(q=>[Math.round(q.x),Math.round(q.y),q.r,Math.round(q.t/q.m*100),1])),nb:NB.st==='idle'?0:1,dd:DIED,wh,i:o.id,me:{hp:Math.ceil(o.hp),k:o.k,g:o.g||0},p:pl,z,gi,c:cs,sp,ex,ng,bk:BKS(o),ad:Math.max(0,Math.ceil((W.cdUntil-Date.now())/1000)),bt:bt,bs:W.st==='idle'?0:[W.st==='sum'?1:2,Math.round(W.hp),W.mh,Math.round(W.hole.x),Math.round(W.hole.y),W.hole.r,+W.hole.a.toFixed(2)]})}evs.length=0;DIED.length=0}
 
 
 let WD=0,wdc=0,WBK=null;
@@ -630,9 +694,9 @@ function wormTick(dt){
    Boss clear zone: no normal zombies or sandworms near an active boss. NURLAN: 1400 px around the shrine. Wormy: 1400 px around the altar and 1100 px around every living player.
    Kept: the bosses themselves, NURLAN's own summoned helpers (ln) and the forest hunters (hn). */
 const DESPAWN=950;
-function bossArea(x,y,al){return(NB.st!=='idle'&&Math.hypot(x-KS.x,y-KS.y)<1400)||(MB.st!=='idle'&&MB.st!=='cool'&&Math.hypot(x-MK.x,y-MK.y)<1400)||(W.st!=='idle'&&(Math.hypot(x-ALT.x,y-ALT.y)<1400||al.some(o=>Math.hypot(o.x-x,o.y-y)<1100)))}
+function bossArea(x,y,al){return(KB.st!=='sleep'&&KB.st!=='cool'&&Math.hypot(x-YK.x,y-YK.y)<1400)||(NB.st!=='idle'&&Math.hypot(x-KS.x,y-KS.y)<1400)||(MB.st!=='idle'&&MB.st!=='cool'&&Math.hypot(x-MK.x,y-MK.y)<1400)||(W.st!=='idle'&&(Math.hypot(x-ALT.x,y-ALT.y)<1400||al.some(o=>Math.hypot(o.x-x,o.y-y)<1100)))}
 function cleanup(al){
- if(NB.st!=='idle'||(MB.st!=='idle'&&MB.st!=='cool')||W.st!=='idle')for(let i=zs.length-1;i>=0;i--){const z=zs[i];if(z.bs||z.mw||z.nb||z.hn||z.ln||z.dead)continue;if(bossArea(z.x,z.y,al)){DIED.push(z.id);zs.splice(i,1)}}
+ if((KB.st!=='sleep'&&KB.st!=='cool')||NB.st!=='idle'||(MB.st!=='idle'&&MB.st!=='cool')||W.st!=='idle')for(let i=zs.length-1;i>=0;i--){const z=zs[i];if(z.bs||z.mw||z.nb||z.hn||z.ln||z.dead)continue;if(bossArea(z.x,z.y,al)){DIED.push(z.id);zs.splice(i,1)}}
  const gone=new Set();for(const w of MW){const far=!al.some(o=>Math.hypot(o.x-w.x,o.y-w.y)<DESPAWN),boss=bossArea(w.x,w.y,al)||w.seg.some(z=>z.x>-9000&&bossArea(z.x,z.y,al));if(far||boss){gone.add(w);if(boss)for(const z of w.seg)if(z.x>-9000)DIED.push(z.id)}}
  if(gone.size){MW=MW.filter(w=>!gone.has(w));zs=zs.filter(z=>!z.mw||!gone.has(z.mw))}}
 let MW=[],mwid=1,DIED=[]; /* DIED: ids killed since the last snapshot, for the client death fade */

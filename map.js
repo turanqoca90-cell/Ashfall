@@ -177,6 +177,9 @@ const KS=(()=>{for(let y=3000;y>=2500;y-=50)for(let x=240;x<=900;x+=50)if(!bl.so
 for(let i=trees.length-1;i>=0;i--)if(Math.hypot(trees[i][0]-KS.x,trees[i][1]-KS.y)<110)trees.splice(i,1);
 const MK=(()=>{for(let y=5900;y>=5300;y-=50)for(let x=300;x<=1100;x+=50)if(!bl.some(b=>x>b.x-200&&x<b.x+b.w+200&&y>b.y-200&&y<b.y+b.h+200))return{x,y};return{x:500,y:5800}})();
 for(let i=trees.length-1;i>=0;i--)if(Math.hypot(trees[i][0]-MK.x,trees[i][1]-MK.y)<150)trees.splice(i,1);
+/* Yeti King lair: open snowfield in region 4, every point of the fight area is within ~670 px walk of a roof (shared code, keep identical in both files) */
+const YK={x:5100,y:5200};
+for(let i=trees.length-1;i>=0;i--)if(Math.hypot(trees[i][0]-YK.x,trees[i][1]-YK.y)<170)trees.splice(i,1);
 const TK=[];{const RT=rng(13);for(let i=0;i<1400&&TK.length<260;i++){const x=70+RT()*(WS/2-140),y=WS/2+70+RT()*(WS/2-140);if(bl.some(b=>x>b.x-45&&x<b.x+b.w+45&&y>b.y-45&&y<b.y+b.h+45))continue;if(TK.some(t=>Math.hypot(t.cx-x,t.cy-y)<60))continue;TK.push({x:x-12,y:y-12,w:24,h:24,tk:1,cx:x,cy:y})}}
 for(const q of walls.concat(TK))for(let cx=Math.floor((q.x-24)/128);cx<=Math.floor((q.x+q.w+24)/128);cx++)for(let cy=Math.floor((q.y-24)/128);cy<=Math.floor((q.y+q.h+24)/128);cy++){const k=GK(cx,cy);if(!GRID.has(k))GRID.set(k,[]);GRID.get(k).push(q)}
 function near(x,y){return GRID.get(GK(Math.floor(x/128),Math.floor(y/128)))||NONE}
