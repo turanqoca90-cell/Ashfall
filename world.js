@@ -70,8 +70,8 @@ let bbEl=null;function bossUI(){if(!bbEl){bbEl=document.createElement('div');bbE
 const nearAlt=()=>!!p&&Math.hypot(p.x-ALT.x,p.y-ALT.y)<100;
 const nearKS=()=>!!p&&Math.hypot(p.x-KS.x,p.y-KS.y)<90,hasKey=()=>!!p&&p.inv.some(it=>it&&it.k==='y');
 /* Hollow Stag mask: the Loot button touches it (server msg 'mask'); capture listeners keep the old button handler from also firing */
-let MKB=0;const nearMK=()=>{if(!p)return null;const m=zs.find(q=>q.kd===19&&Math.round(q.fz)===20);return m&&Math.hypot(p.x-m.x,p.y-m.y)<140?m:null};
-setTimeout(()=>{const lb=$('lootb');if(!lb)return;for(const ev of['pointerdown','touchstart','mousedown','click'])lb.addEventListener(ev,e=>{if(nearMK()||performance.now()-MKB<700){if(ev==='pointerdown'&&nearMK()){MKB=performance.now();sendWS({t:'mask'})}e.stopImmediatePropagation()}},true)},0);
+let MKBT=0;const nearMK=()=>{if(!p)return null;const m=zs.find(q=>q.kd===19&&Math.round(q.fz)===20);return m&&Math.hypot(p.x-m.x,p.y-m.y)<140?m:null};
+setTimeout(()=>{const lb=$('lootb');if(!lb)return;for(const ev of['pointerdown','touchstart','mousedown','click'])lb.addEventListener(ev,e=>{if(nearMK()||performance.now()-MKBT<700){if(ev==='pointerdown'&&nearMK()){MKBT=performance.now();sendWS({t:'mask'})}e.stopImmediatePropagation()}},true)},0);
 function drawKS(px,py,vw,vh){const x=KS.x,y=KS.y;if(Math.abs(x-px)>vw/2+80||Math.abs(y-py)>vh/2+110)return;const t=performance.now()/1000,o=Math.max(0,1-(performance.now()-KSO)/4000),cy=y-48;ctx.save();ctx.lineCap='round';
  ctx.fillStyle='rgba(0,0,0,.28)';ctx.beginPath();ctx.ellipse(x+5,y+3,15,7,0,0,TAU);ctx.fill();
  ctx.fillStyle='#6b6258';ctx.beginPath();ctx.arc(x,y,9,0,TAU);ctx.fill();ctx.fillStyle='#8a7f72';ctx.beginPath();ctx.arc(x,y,6,0,TAU);ctx.fill();
