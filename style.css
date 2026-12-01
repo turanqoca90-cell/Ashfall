@@ -47,7 +47,7 @@ input{width:100%;box-sizing:border-box;padding:12px;font:inherit;font-size:16px;
 #bm{width:min(92vw,80vh);height:min(92vw,80vh);border:2px solid var(--line);border-radius:12px}
 #bigmap p{margin:10px 0 0;font-size:13px;opacity:.7}
 .sm{display:block;width:100%;padding:10px;margin-top:8px;font-size:14px}
-#fullb{position:fixed;top:calc(env(safe-area-inset-top,0px) + 14px);left:calc(210px*var(--bs) + 53px);right:128px;text-align:center;font-size:11px;font-weight:700;color:var(--acc);background:var(--panel);border:1.5px solid var(--line);border-radius:10px;padding:3px 0;white-space:nowrap;overflow:hidden;pointer-events:none;display:none}
+#fullb{position:fixed;top:calc(env(safe-area-inset-top,0px) + 14px);left:calc(210px*var(--bs) + 53px);right:180px;text-align:center;font-size:11px;font-weight:700;color:var(--acc);background:var(--panel);border:1.5px solid var(--line);border-radius:10px;padding:3px 0;white-space:nowrap;overflow:hidden;pointer-events:none;display:none}
 #mute{position:fixed;right:12px;top:calc(env(safe-area-inset-top,0px) + 166px);width:108px;padding:4px;font-size:11px}
 
 .sl img{width:calc(30px*var(--bs));height:calc(20px*var(--bs))}
@@ -150,3 +150,7 @@ input[type=range]{display:block;width:100%;height:28px;padding:0;margin:0;backgr
 #pvpb{position:fixed;right:12px;top:calc(env(safe-area-inset-top,0px) + 230px);width:108px;padding:4px;font-size:11px;font-weight:800;background:#7a241c;border-color:#ff6a5a;color:#fff}
 #pvpb.off{background:#1d4257;border-color:#8fdcff;color:#dff4ff}
 #shop .shi.wpn i{background:#cdb78e}
+/* KI (keep inventory) button, left of the minimap: green when on */
+#kib{position:fixed;right:128px;top:calc(env(safe-area-inset-top,0px) + 10px);width:44px;height:48px;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;font-size:11px;line-height:1;touch-action:none}
+#kib.on{background:#2f8a3c;border-color:#8dff9a;color:#fff}
+#kib svg{pointer-events:none}
